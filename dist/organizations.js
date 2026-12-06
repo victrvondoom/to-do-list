@@ -26,6 +26,7 @@ export const aossie = {
     link('GSoC 2026 organization listing','https://summerofcode.withgoogle.com/programs/2026/organizations/aossie'),
     link('AOSSIE programs','https://aossie.org/en/programs')
   ],
+  repositories:['https://github.com/AOSSIE-Org','https://github.com/AOSSIE-Org/Ell-ena'],
   mentors:[
     {
       id:'bruno',name:'Dr. Bruno Woltzenlogel Paleo',role:'AOSSIE founder and organization administrator',
@@ -62,3 +63,101 @@ export const aossie = {
 };
 
 export const featuredOrganizations = [aossie];
+
+const orgEntry = (program,name,repositories,extra = {}) => ({
+  id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
+  program,
+  name,
+  repositories:Array.isArray(repositories) ? repositories : [repositories],
+  ...extra
+});
+
+const gsocOrganizations = [
+  ['AboutCode','https://github.com/aboutcode-org'],
+  ['InVesalius','https://github.com/invesalius/invesalius3'],
+  ['NumFOCUS','https://github.com/numfocus'],
+  ['Sugar Labs','https://github.com/sugarlabs'],
+  ['OWASP','https://github.com/OWASP'],
+  ['Mifos Initiative','https://github.com/openMF'],
+  ['OpenAstronomy (Stingray)',['https://github.com/OpenAstronomy','https://github.com/StingraySoftware/stingray']],
+  ['Ruby','https://github.com/ruby'],
+  ['NRNB (National Resource for Network Biology)','https://github.com/nrnb'],
+  ['Kiwix','https://github.com/kiwix'],
+  ['GA4GH','https://github.com/ga4gh'],
+  ['cBioPortal','https://github.com/cBioPortal'],
+  ['INCF','https://github.com/INCF'],
+  ['JdeRobot','https://github.com/JdeRobot'],
+  ['JSON Schema','https://github.com/json-schema-org'],
+  ['OpenVINO Toolkit','https://github.com/openvinotoolkit'],
+  ['KDE Community',['https://invent.kde.org','https://github.com/KDE']],
+  ['PEcAn Project','https://github.com/PecanProject'],
+  ['Zulip','https://github.com/zulip'],
+  ['DAGG / Dagger',['https://github.com/dagg','https://github.com/dagger']],
+  ['OSGeo','https://github.com/OSGeo'],
+  ['Open Transit Software Foundation',['https://github.com/OneBusAway','https://opentransitsoftwarefoundation.org']],
+  ['CCExtractor','https://github.com/CCExtractor'],
+  ['MoFA','https://github.com/mofa-org/mofa'],
+  ['CircuitVerse','https://github.com/CircuitVerse'],
+  ['CNCF - kpt','https://github.com/kptdev'],
+  ['Ceph','https://github.com/ceph'],
+  ['Processing Foundation','https://github.com/processing'],
+  ['Rocket.Chat','https://github.com/RocketChat'],
+  ['ns-3',['https://gitlab.com/nsnam/ns-3-dev','https://github.com/nsnam/ns-3-dev-git']],
+  ['UC OSPO','https://github.com/UC-OSPO-Network'],
+  ['Git','https://github.com/git/git'],
+  ['OneBusAway','https://github.com/OneBusAway'],
+  ['Manifold','https://github.com/elalish/manifold'],
+  ['Open Technologies Alliance - GFOSS','https://github.com/eellak'],
+  ['CERN-HSF','https://github.com/HSF'],
+  ['Apache Software Foundation','https://github.com/apache'],
+  ['KubeVirt','https://github.com/kubevirt'],
+  ['ML4SCI','https://github.com/ML4SCI'],
+  ['Wikimedia Foundation','https://github.com/wikimedia'],
+  ['Intel','https://github.com/intel'],
+  ['OpenMS','https://github.com/OpenMS/OpenMS'],
+  ['Tiled','https://github.com/mapeditor/tiled'],
+  ['Alaska','https://github.com/uaanchorage/GSoC'],
+  ['FLARE (Mandiant)','https://github.com/mandiant/flare-gsoc'],
+  ['Submitty',['https://github.com/Submitty','https://github.com/Submitty/Submitty'],'GSoC 2024']
+].map(([name,repositories,profileLabel = 'GSoC',notes]) => orgEntry('Google Summer of Code',name,repositories,{
+  profileLabel,
+  ...(notes ? {notes} : {})
+}));
+
+const lfxOrganizations = [
+  ['etcd (CNCF)','https://github.com/etcd-io/etcd'],
+  ['SONiC','https://github.com/sonic-net'],
+  ['CNCF (Headlamp)','https://github.com/headlamp-k8s/headlamp'],
+  ['Meshery','https://github.com/meshery/meshery'],
+  ['CNCF Harbor','https://github.com/goharbor/harbor'],
+  ['Kmesh','https://github.com/kmesh-net/kmesh'],
+  ['CNCF - KubeStellar','https://github.com/kubestellar/kubestellar'],
+  ['Apicurio','https://github.com/Apicurio'],
+  ['Volcano','https://github.com/volcano-sh/volcano'],
+  ['Jaeger Tracing','https://github.com/jaegertracing'],
+  ['Caracal','https://github.com/Garudex-Labs/caracal'],
+  ['PipeCD','https://github.com/pipe-cd/pipecd'],
+  ['WasmEdge','https://github.com/WasmEdge/WasmEdge'],
+  ['Fabric-X EVM','https://github.com/hyperledger/fabric-x-evm'],
+  ['Open Mainframe Project','https://github.com/openmainframeproject']
+].map(([name,repositories]) => orgEntry('LFX Mentorship',name,repositories,{profileLabel:'LFX Mentorship'}));
+
+const sobOrganizations = [
+  ['SeedSigner','https://github.com/SeedSigner/seedsigner','seedsigner'],
+  ['Stable Channels','https://github.com/toneloc/stable-channels','stable-channels'],
+  ['Coinswap','https://github.com/citadel-tech/coinswap','coinswap'],
+  ['Shopstr','https://github.com/shopstr-eng/shopstr','shopstr'],
+  ['Braidpool','https://github.com/braidpool/braidpool','braidpool'],
+  ['VLS (Validating Lightning Signer)','https://gitlab.com/lightning-signer/validating-lightning-signer','vls'],
+  ['JAM (JoinMarket)','https://github.com/joinmarket-webui/jam','jam'],
+  ['Kern','https://www.summerofbitcoin.org/organizations','kern','ESP32-P4 air-gapped signing project'],
+  ['hoytech/strfry','https://github.com/hoytech/strfry','strfry'],
+  ['Bitcoin Fuzz','https://github.com/bitcoinfuzz/bitcoinfuzz','bitcoin-fuzz'],
+  ['Bitcoin Design Community','https://github.com/BitcoinDesign','bitcoin-design']
+].map(([name,repositories,sobId,notes]) => orgEntry('Summer of Bitcoin',name,repositories,{
+  profileLabel:'Tracker history',
+  profileRoute:'#open-source/program-1/history/' + sobId,
+  ...(notes ? {notes} : {})
+}));
+
+export const programOrganizations = [...gsocOrganizations,...lfxOrganizations,...sobOrganizations];

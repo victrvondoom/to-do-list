@@ -1,5 +1,5 @@
 import {eventRows, nextAction, displayDate, programs, juspay} from './opportunities.js';
-import {featuredOrganizations} from './organizations.js';
+import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
 import {eventDetails} from './event-details.js';
 import {aossieResearch,cohortTiers} from './selection-research.js';
@@ -282,14 +282,28 @@ function addForm(parent,label,placeholder,save,onSaved = () => render(active,par
   parent.append(form);
 }
 const organizationHeaders = ['Organization','Repository','Maintainers','Members','Profile','Contact details','Notes'];
+const linkLabel = url => url.replace(/^https?:\/\/(?:www\.)?/,'').replace(/\/$/,'');
 function organizationHref(programIndex,org) {
   return '#open-source/program-' + programIndex + '/' + org.id;
 }
 function organizationRow(org,programIndex) {
   const anchor = link('',organizationHref(programIndex,org));
   anchor.append(brandLabel(org.name,org.logo));
-  return [anchor,link('Ell-ena',org.resources[0].url),org.mentors.length + ' mentors',
+  const repositories = org.repositories ? linkList(org.repositories.map(url=>({label:linkLabel(url),url}))) : link(org.project,org.resources[0].url);
+  return [anchor,repositories,org.mentors.length + ' mentors',
     org.contributor,link('GSoC ' + org.year,org.resources[3].url),link('Official Discord',org.community[0].url),org.project];
+}
+function curatedOrganizationRow(org) {
+  const profile = org.profileRoute ? link(org.profileLabel ?? 'Profile',org.profileRoute) : (org.profileLabel ?? '—');
+  return [
+    org.name,
+    linkList(org.repositories.map(url=>({label:linkLabel(url),url}))),
+    '—',
+    '—',
+    profile,
+    '—',
+    org.notes ?? '—'
+  ];
 }
 function researchTable(parent,title,headers,rows,exportRows = rows) {
   const head = element('div','','panel-head');
@@ -475,25 +489,58 @@ function showOpen(openId,organizationId) {
   }
   const panel = $('content');
   if (message) panel.append(element('p',message,'form-alert'));
-  panel.append(sectionHead('Open source contributions'),element('p','Open a program to add the organizations you choose. Profiles and contact details you enter stay in this browser.'));
-  panel.append(link('Open Summer of Bitcoin tracker',sobRoute));
-  if (local.github) panel.append(link('GitHub · @' + local.github,'https://github.com/' + encodeURIComponent(local.github)));
-  for (const [index,program] of programs.entries()) {
-    const rows = local.organizations.filter(row => row.program === program);
-    const featured = featuredOrganizations.filter(org=>org.program===program);
-    const count = rows.length + featured.length;
-    const box = note(program,count + (count === 1 ? ' entry' : ' entries'),true);
-    box.id = 'program-' + index;
-    box.open = box.id === openId || (!openId && featured.length > 0);
-    if (program === 'Summer of Bitcoin') box.append(link('Organization, project and repository history',sobRoute));
-    box.append(table(organizationHeaders,[...featured.map(org=>organizationRow(org,index)),...rows.map(row=>row.values)],'No organizations added.'));
-    addForm(box,'Add organizations in plain text','Organization | Repository | Maintainers | Members | Profile | Contact details | Notes',lines => {
-      const parsed = lines.map(line => line.split('|').map(value => value.trim()));
-      if (!parsed.length || parsed.some(values => !values[0] || values.length > organizationHeaders.length)) return 'Enter an organization name and up to seven columns per line.';
-      local.organizations.push(...parsed.map(values => ({program,values:organizationHeaders.map((_,index) => values[index] ?? '')})));
-    });
-    panel.append(box);
+  panel.append(sectionHead('Open source contributions'),element('p','Open a program to browse listed organizations or add your own. Profiles and contact details you enter stay in this browser.'));
+  const navLinks = [ {label:'Open Summer of Bitcoin tracker',url:sobRoute} ];
+  if (local.github) navLinks.push({label:'GitHub · @' + local.github,url:'https://github.com/' + encodeURIComponent(local.github)});
+  panel.append(linkList(navLinks));
+  const toolbar = element('div','','toolbar');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Find an organization…';
+  search.setAttribute('aria-label','Find an organization');
+  const totalLabel = element('span','','meta');
+  toolbar.append(search,totalLabel);
+  const body = element('div');
+  panel.append(toolbar,body);
+  const matchesQuery = (query,parts) => !query || parts.filter(Boolean).join(' ').toLowerCase().includes(query);
+  function renderPrograms() {
+    const query = search.value.trim().toLowerCase();
+    let totalAll = 0;
+    let totalVisible = 0;
+    const boxes = [];
+    for (const [index,program] of programs.entries()) {
+      const rows = local.organizations.filter(row => row.program === program);
+      const featured = featuredOrganizations.filter(org=>org.program===program);
+      const curated = programOrganizations.filter(org=>org.program===program);
+      const totalCount = featured.length + curated.length + rows.length;
+      totalAll += totalCount;
+      const visibleFeatured = featured.filter(org=>matchesQuery(query,[org.name,org.fullName,org.project,org.contributor,...(org.repositories??[]),program]));
+      const visibleCurated = curated.filter(org=>matchesQuery(query,[org.name,...org.repositories,org.notes,org.profileLabel,program]));
+      const visibleRows = rows.filter(row=>matchesQuery(query,[program,...row.values]));
+      const visibleCount = visibleFeatured.length + visibleCurated.length + visibleRows.length;
+      totalVisible += visibleCount;
+      const subtitle = query ? visibleCount + ' of ' + totalCount + ' matching' : totalCount + (totalCount === 1 ? ' entry' : ' entries');
+      const box = note(program,subtitle,true);
+      box.id = 'program-' + index;
+      box.open = query ? visibleCount > 0 : (box.id === openId || (!openId && (featured.length > 0 || curated.length > 0)));
+      if (program === 'Summer of Bitcoin') box.append(link('Organization, project and repository history',sobRoute));
+      box.append(table(organizationHeaders,[
+        ...visibleFeatured.map(org=>organizationRow(org,index)),
+        ...visibleCurated.map(curatedOrganizationRow),
+        ...visibleRows.map(row=>row.values)
+      ],query ? 'No matching organizations.' : 'No organizations added.'));
+      addForm(box,'Add organizations in plain text','Organization | Repository | Maintainers | Members | Profile | Contact details | Notes',lines => {
+        const parsed = lines.map(line => line.split('|').map(value => value.trim()));
+        if (!parsed.length || parsed.some(values => !values[0] || values.length > organizationHeaders.length)) return 'Enter an organization name and up to seven columns per line.';
+        local.organizations.push(...parsed.map(values => ({program,values:organizationHeaders.map((_,index) => values[index] ?? '')})));
+      });
+      boxes.push(box);
+    }
+    totalLabel.textContent = query ? totalVisible + ' of ' + totalAll + ' organizations' : totalAll + ' organizations';
+    body.replaceChildren(...boxes);
   }
+  search.addEventListener('input',renderPrograms);
+  renderPrograms();
 }
 function showBug() {
   const panel = $('content');
@@ -553,7 +600,7 @@ window.addEventListener('hashchange',()=>{
 const first = events.find(row => row.rank === 1);
 $('next-name').textContent = first?.title ?? 'No upcoming deadline';
 $('next-date').textContent = first ? displayDate(nextAction(first)) : '';
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:events.map(event=>({...event,details:eventDetails[event.id]})),programs,organizations:featuredOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay],browserWorkspace:local},null,2)));
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:events.map(event=>({...event,details:eventDetails[event.id]})),programs,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

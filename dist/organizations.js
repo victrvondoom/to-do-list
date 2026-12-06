@@ -118,7 +118,8 @@ const gsocOrganizations = [
   ['Tiled','https://github.com/mapeditor/tiled'],
   ['Alaska','https://github.com/uaanchorage/GSoC'],
   ['FLARE (Mandiant)','https://github.com/mandiant/flare-gsoc'],
-  ['Submitty',['https://github.com/Submitty','https://github.com/Submitty/Submitty'],'GSoC 2024']
+  ['Submitty',['https://github.com/Submitty','https://github.com/Submitty/Submitty'],'GSoC 2024'],
+  ['CRIU','https://github.com/checkpoint-restore/criu']
 ].map(([name,repositories,profileLabel = 'GSoC',notes]) => orgEntry('Google Summer of Code',name,repositories,{
   profileLabel,
   ...(notes ? {notes} : {})

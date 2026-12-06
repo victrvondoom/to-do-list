@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Map your projects and organize tasks from plain text.">
+<title>Dayboard · Node map</title>
+<link rel="stylesheet" href="map.css">
+<script type="module" src="map.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="./" class="brand"><span aria-hidden="true">◇</span> Dayboard</a>
+  <nav aria-label="Workspace views"><a href="./">Dashboard</a><a class="active" href="./map.html" aria-current="page">Node map</a></nav>
+  <button id="open-capture" class="primary">＋ Capture text</button>
+</header>
+<main>
+  <div class="title">
+    <div><h1>Node map</h1><p>Follow a branch or jump between related tasks.</p></div>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find any node…" aria-label="Find any node"></label>
+  </div>
+  <div class="workspace">
+    <aside class="panel outline" aria-labelledby="tree-title">
+      <div class="panel-head"><h2 id="tree-title">Outline</h2><button id="collapse" class="quiet">Collapse all</button></div>
+      <div id="tree"></div>
+    </aside>
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="panel-head"><h2 id="map-title">Graph</h2><button id="focus" class="quiet" aria-pressed="false">Focus branch</button></div>
+      <div id="viewport" tabindex="0" aria-label="Interactive node map. Drag or use arrow keys to pan. Use the zoom controls to change scale.">
+        <canvas id="wires" aria-hidden="true"></canvas>
+        <div id="nodes"></div>
+      </div>
+      <div class="map-footer">
+        <div class="legend" aria-label="Line types"><span><i></i> Parent</span><span><i class="dash"></i> Relation</span></div>
+        <div class="zoom"><button id="out" class="quiet" aria-label="Zoom out">−</button><button id="fit" class="quiet" aria-label="Fit map">Fit</button><button id="in" class="quiet" aria-label="Zoom in">+</button></div>
+      </div>
+    </section>
+    <aside class="panel detail" aria-labelledby="detail-title">
+      <div class="panel-head"><h2 id="detail-title">Node details</h2></div>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+  <footer class="foot"><span id="storage">Changes stay in this browser.</span><a href="./">Back to dashboard</a></footer>
+</main>
+<dialog id="capture" aria-labelledby="capture-title">
+  <form id="capture-form">
+    <div class="panel-head"><h2 id="capture-title">Capture plain text</h2><button id="close-capture" class="quiet" aria-label="Close capture" type="button">×</button></div>
+    <p>Type one task per line. Dayboard matches familiar projects and puts unmatched tasks in Inbox.</p>
+    <label for="capture-text">Tasks</label>
+    <textarea id="capture-text" rows="7" required maxlength="12000" placeholder="Read the hackathon rules&#10;  Check team eligibility&#10;Review a GSoC organization"></textarea>
+    <p class="route" id="route"></p>
+    <details><summary>How to control where things go</summary>
+      <ul>
+        <li>Indent a line to make it a child of the task above.</li>
+        <li><code>Hackathons &gt; Devpost &gt; Review a challenge</code> creates or reuses that path.</li>
+        <li><code>Test the build after [[Review report]]</code> draws a dependency. Use <code>[[Task name]]</code> by itself in a line to add a relation.</li>
+      </ul>
+    </details>
+    <div class="form-footer"><span id="capture-error" role="alert"></span><button class="primary" type="submit">Add to map</button></div>
+  </form>
+</dialog>
+<div id="message" class="message" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A public dashboard for hackathons, open-source programs, bug bounty, and study planning.">
+<title>Dayboard · Opportunity dashboard</title>
+<link rel="stylesheet" href="./dashboard.css">
+<script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+<a class="brand" href="./"><span aria-hidden="true">◇</span> Dayboard</a>
+<nav aria-label="Dashboard sections" id="navigation">
+<a data-section="hackathons" href="#hackathons">Hackathons</a>
+<a data-section="open-source" href="#open-source">Open source contributions</a>
+<a data-section="bug-bounty" href="#bug-bounty">Bug bounty</a>
+<a data-section="study" href="#study">DSA &amp; college academics</a>
+</nav>
+<div class="side-bottom"><a href="./map.html">Open node map</a><button id="github-open">GitHub settings</button></div>
+</aside>
+<main>
+<header class="bar"><span>Opportunity dashboard</span><div><button id="export-json">Download JSON</button></div></header>
+<section class="overview" aria-labelledby="overview-title">
+<div class="overview-copy">
+<h1 id="overview-title">Opportunity dashboard</h1>
+<p>Track deadlines, contributions, and your study plan.</p>
+<a class="next" id="next" href="#hackathons"><span>Next confirmed deadline</span><strong id="next-name">—</strong><time id="next-date"></time></a>
+</div>
+<section class="globe" id="region-globe" aria-labelledby="globe-title">
+<div class="globe-head"><h2 id="globe-title">World clock</h2><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
+<canvas tabindex="0" aria-label="World globe. Drag or use arrow keys to rotate. Choose a region below."></canvas>
+<div class="regions" aria-label="Regions"></div>
+<div class="globe-detail" aria-live="polite"></div>
+<p class="globe-caption">Regional clocks and illustrative routes.</p>
+</section>
+</section>
+<div class="topics" id="topics" aria-label="Sections"></div>
+<section class="panel" id="content" aria-live="polite"></section>
+<footer>Workspace entries and GitHub settings are saved in this browser.</footer>
+</main>
+</div>
+<dialog id="github" aria-labelledby="github-title">
+<form id="github-form">
+<h2 id="github-title">GitHub settings</h2>
+<p>Save a link to a GitHub profile in this browser.</p>
+<label>GitHub username <input name="username" autocomplete="off" maxlength="39" pattern="[A-Za-z0-9][A-Za-z0-9-]{0,38}"></label>
+<div class="modal-actions"><a href="https://chatgpt.com/#settings/Connectors" rel="noopener noreferrer" target="_blank">ChatGPT app settings</a><button type="button" id="github-cancel">Close</button><button class="primary" type="submit">Save profile</button></div>
+</form>
+</dialog>
+</body>
+</html>

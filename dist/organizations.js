@@ -119,7 +119,8 @@ const gsocOrganizations = [
   ['Alaska','https://github.com/uaanchorage/GSoC'],
   ['FLARE (Mandiant)','https://github.com/mandiant/flare-gsoc'],
   ['Submitty',['https://github.com/Submitty','https://github.com/Submitty/Submitty'],'GSoC 2024'],
-  ['CRIU','https://github.com/checkpoint-restore/criu']
+  ['CRIU','https://github.com/checkpoint-restore/criu'],
+  ['Stellar Group - HPX',['https://github.com/STEllAR-GROUP','https://github.com/TheHPXProject/hpx'],'GSoC 2026']
 ].map(([name,repositories,profileLabel = 'GSoC',notes]) => orgEntry('Google Summer of Code',name,repositories,{
   profileLabel,
   ...(notes ? {notes} : {})
@@ -140,7 +141,22 @@ const lfxOrganizations = [
   ['PipeCD','https://github.com/pipe-cd/pipecd'],
   ['WasmEdge','https://github.com/WasmEdge/WasmEdge'],
   ['Fabric-X EVM','https://github.com/hyperledger/fabric-x-evm'],
-  ['Open Mainframe Project','https://github.com/openmainframeproject']
+  ['Open Mainframe Project','https://github.com/openmainframeproject'],
+  ['Kyverno','https://github.com/kyverno/kyverno'],
+  ['Lima','https://github.com/lima-vm/lima'],
+  ['CNCF - Microcks','https://github.com/microcks/microcks'],
+  ['Hyphae (LF Energy)','https://github.com/hyphae'],
+  ['OpenSSF','https://github.com/ossf'],
+  ['CNCF - Cartography','https://github.com/cartography-cncf/cartography'],
+  ['KubeEdge','https://github.com/kubeedge/kubeedge'],
+  ['Kubescape','https://github.com/kubescape/kubescape'],
+  ['Podman / Container Tools',['https://github.com/containers/podman','https://github.com/containers']],
+  ['Web3j','https://github.com/LFDT-web3j/web3j'],
+  ['KEcoLab','https://github.com/KDE/kecolab'],
+  ['OpenCost','https://github.com/opencost/opencost'],
+  ['Kubero','https://github.com/kubero-dev/kubero'],
+  ['Hyperledger (LF Decentralized Trust)','https://github.com/hyperledger'],
+  ['Magma','https://github.com/magma/magma']
 ].map(([name,repositories]) => orgEntry('LFX Mentorship',name,repositories,{profileLabel:'LFX Mentorship'}));
 
 const sobOrganizations = [
@@ -154,9 +170,10 @@ const sobOrganizations = [
   ['Kern','https://www.summerofbitcoin.org/organizations','kern','ESP32-P4 air-gapped signing project'],
   ['hoytech/strfry','https://github.com/hoytech/strfry','strfry'],
   ['Bitcoin Fuzz','https://github.com/bitcoinfuzz/bitcoinfuzz','bitcoin-fuzz'],
-  ['Bitcoin Design Community','https://github.com/BitcoinDesign','bitcoin-design']
-].map(([name,repositories,sobId,notes]) => orgEntry('Summer of Bitcoin',name,repositories,{
-  profileLabel:'Tracker history',
+  ['Bitcoin Design Community','https://github.com/BitcoinDesign','bitcoin-design'],
+  ['Unchained',['https://github.com/caravan-bitcoin/caravan','https://github.com/unchained-capital/caravan'],'caravan','SoB 2025 · Caravan','Tracker history (SoB 2025)']
+].map(([name,repositories,sobId,notes,profileLabel = 'Tracker history']) => orgEntry('Summer of Bitcoin',name,repositories,{
+  profileLabel,
   profileRoute:'#open-source/program-1/history/' + sobId,
   ...(notes ? {notes} : {})
 }));

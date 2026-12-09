@@ -78,7 +78,7 @@ function builtInGroups() {
           type:event.platform + ' hackathon',
           reward:details?.pool ?? 'See event page',
           cadence:event.apply || event.submit || event.reported || 'Verify schedule',
-          summary:event.note || (details?.tracks?.join(' · ') ?? ''),
+          summary:[event.note || (details?.tracks?.join(' · ') ?? ''),details?.strategy ? 'Strategy: ' + details.strategy : ''].filter(Boolean).join('\n'),
           sources:[
             ...(event.source ? [{label:event.platform + ' listing',url:event.source}] : []),
             ...(details?.links ?? [])
@@ -90,15 +90,15 @@ function builtInGroups() {
   for (const [index,title] of programs.entries()) {
     groups.push({id:'program-' + index,title,parent:'open-source',project:'Open source contributions',url:'./#open-source/program-' + index});
   }
-  groups.push({id:'juspay',title:'Juspay',parent:'bug-bounty',project:'Bug bounty',url:'./#bug-bounty',evidence:{type:'Vulnerability Disclosure Program',sources:[{label:'Official policy',url:'https://juspay.io/vulnerability-disclosure-policy'}]}},
-    {id:'dsa',title:'DSA preparation',parent:'study',project:'DSA & college academics',url:'./#study/study-0'},
-    {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1'});
+  groups.push({id:'juspay',title:'Juspay',parent:'bug-bounty',project:'Bug bounty',url:'./#bug-bounty',evidence:{type:'Vulnerability Disclosure Program',summary:'Focus on non-destructive authorization boundaries (IDOR/BOLA, webhook signature validation, callback state skips) within in-scope Juspay / HyperPG assets.',sources:[{label:'Official policy',url:'https://juspay.io/vulnerability-disclosure-policy'}]}},
+    {id:'dsa',title:'DSA preparation',parent:'study',project:'DSA & college academics',url:'./#study/study-0',evidence:{type:'Study strategy',summary:'3×90m timed pattern blocks + 1×5h weekend virtual regional set; convert into ICPC, Meta Hacker Cup, and WorldQuant BRAIN.'}},
+    {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1',evidence:{type:'Academic alignment',summary:'Reserve 10–15h/wk (Dec–Feb) and align OS/Systems/Security/ML coursework with LFX, SHAKTI, Patch Rewards & SPAR/MATS.'}});
   groups.push(...twitterLinkedinPrograms.map(item => ({
     id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin',
     evidence:{
       type:item.category,
       cadence:item.deadline ? 'Deadline: ' + item.deadline : 'Rolling / check portal',
-      summary:item.notes,
+      summary:[item.notes,item.strategy ? 'Strategy: ' + item.strategy : ''].filter(Boolean).join('\n'),
       checked:item.checked,
       verified:item.verified !== false,
       sources:item.sources ?? (item.url ? [{label:item.urlLabel ?? item.url,url:item.url}] : [])

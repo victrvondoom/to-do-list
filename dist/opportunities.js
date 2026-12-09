@@ -9,24 +9,24 @@ export const juspay = {
 };
 
 export const twitterLinkedinPrograms = [
-  {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',sources:[{label:'GSoC orgs explorer',url:'https://espionage.vercel.app/orgs'}],notes:'GSoC organization and contributor PR analytics directory'},
-  {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',verified:true,checked:'2026-12-09',url:'https://community.cncf.io/merge-forward/',urlLabel:'community.cncf.io/merge-forward',sources:[{label:'CNCF Merge Forward',url:'https://community.cncf.io/merge-forward/'},{label:'CNCF Slack (#merge-forward)',url:'https://slack.cncf.io/'}],notes:'CNCF peer mentorship; monthly meetings on 1st Tuesday — active mentor forms shared in #merge-forward'},
-  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://layer5.io/community/mentorship-programs',urlLabel:'layer5.io/mentorship',sources:[{label:'Layer5 Mentorship',url:'https://layer5.io/community/mentorship-programs'},{label:'Meshery',url:'https://github.com/meshery/meshery'},{label:'Mesa (Freedesktop GitLab)',url:'https://gitlab.freedesktop.org/mesa/mesa'},{label:'Blowhorn AI',url:'https://github.com/blowhorn-ai'},{label:'Solana Foundation',url:'https://solana.org/'},{label:'X.Org EVoC status (sunset)',url:'https://www.x.org/wiki/Events/EVoC/'}],notes:'Layer5 / Meshery (GSoC & LFX), Mesa 3D (gitlab.freedesktop.org/mesa/mesa; X.Org EVoC is sunset so use GSoC/NLnet), Blowhorn AI (github.com/blowhorn-ai), and Solana grants'},
-  {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',sources:[{label:'Bitshala portal',url:'https://app.bitshala.org'},{label:'Bitshala.org',url:'https://bitshala.org/'}],notes:'Cohort-based Bitcoin FOSS fellowships & study cohorts (Mastering/Programming Bitcoin, Protocol Dev)'},
-  {order:5,title:'OpenSSF',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://openssf.org/',urlLabel:'openssf.org',sources:[{label:'openssf.org',url:'https://openssf.org/'},{label:'github.com/ossf',url:'https://github.com/ossf'}],notes:'Open Source Security Foundation mentorships (TUF, GITTUF, SBOMit; also under LFX Mentorship)'},
-  {order:6,title:'PBWoC · Point Blank Winter of Code',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',deadline:'2026-12-14',url:'https://pointblank.club/woc/',urlLabel:'pointblank.club/woc',sources:[{label:'Point Blank WoC',url:'https://pointblank.club/woc/'}],notes:'Student-run open-source winter contribution program by Point Blank (Bangalore) · maintainer registration thru mid-Dec, projects announced & coding opens Dec 14'},
-  {order:7,title:'Contribute to Hugging Face containers',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://huggingface.co/docs/hub/containers',urlLabel:'huggingface.co/docs/hub/containers',sources:[{label:'Container Repos docs',url:'https://huggingface.co/docs/hub/containers'},{label:'Docker Spaces docs',url:'https://huggingface.co/docs/hub/spaces-sdks-docker'},{label:'HUGS Docker docs',url:'https://huggingface.co/docs/hugs/docker'}],notes:'OCI Container Repos on HF Hub (cr.hf.co) via hf containers CLI, Docker, or Podman'},
-  {order:8,title:'Amplify Your Ideas Hackathon (AWS)',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',deadline:'2027-01-15',url:'https://builder.aws.com',urlLabel:'builder.aws.com',sources:[{label:'AWS Builder Center',url:'https://builder.aws.com'}],notes:'Dec 7, 2026 – Feb 22, 2027 · Submission deadline Jan 15, 2027 · $100k cash + $50k AWS credits'},
-  {order:9,title:'AWS Builder Center full account',category:'Builder / Account',status:'listed',verified:true,checked:'2026-12-09',url:'https://builder.aws.com',urlLabel:'builder.aws.com',sources:[{label:'AWS Builder Center',url:'https://builder.aws.com'}],notes:'AWS Builder Center profile for hackathon registration, team formation (up to 5), and build articles'},
-  {order:10,title:'Paytm merchandise design (Deck the Pixels · Adobe & Nano Banana)',category:'Design / Content',status:'listed',verified:true,checked:'2026-12-09',url:'https://devpost.com/',urlLabel:'devpost.com',sources:[{label:'Devpost challenges',url:'https://devpost.com/'}],notes:'Deck the Pixels: Google & Adobe Nano Banana Photoshop challenge on Devpost; combine with Paytm merch design concept'},
-  {order:11,title:'Blogs & channels in public space',category:'Design / Content',status:'listed',verified:false,checked:'2026-12-09',sources:[],notes:'Personal goal: publish technical blogs and community channels consistently'},
-  {order:12,title:'Hive Forensics (AI Agents / Knolo)',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://github.com/HiveForensics-AI/knolo-core',urlLabel:'HiveForensics-AI/knolo-core',sources:[{label:'Knolo Core',url:'https://github.com/HiveForensics-AI/knolo-core'},{label:'Knolo Agents (Rust/TS)',url:'https://github.com/HiveForensics-AI/Knolo-Agents'},{label:'knolo.org',url:'https://knolo.org/'}],notes:'Hive Forensics AI: local-first Verifiable Knowledge Images for agents (knolo-core CLI + Knolo-Agents Rust runtime / TypeScript SDK)'},
-  {order:13,title:'My portfolio',category:'Portfolio',status:'listed',verified:true,checked:'2026-12-09',url:'https://www.terishim.com',urlLabel:'terishim.com',sources:[{label:'terishim.com',url:'https://www.terishim.com'}],notes:'Personal portfolio website'},
-  {order:14,title:'2027 Winter Online Hackathon | PecuLab Taiwan – Seattle Bridge',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',url:'https://github.com/peculab',urlLabel:'github.com/peculab',sources:[{label:'PecuLab GitHub (NTNU)',url:'https://github.com/peculab'}],notes:'PecuLab (Prof. Pecu Tsai, NTNU) Taiwan–Seattle EduOpportunity & multi-agent projects; no separate 2027 public hackathon listing indexed — verify private invite link'},
-  {order:15,title:'SHAKTI BSV (Bluespec RISC-V)',category:'Hardware / RISC-V',status:'listed',verified:true,checked:'2026-12-09',url:'https://gitlab.com/shaktiproject',urlLabel:'gitlab.com/shaktiproject',sources:[{label:'SHAKTI GitLab',url:'https://gitlab.com/shaktiproject'},{label:'SHAKTI Processor (IIT Madras)',url:'https://shakti.org.in/'},{label:'SHAKTI Blog',url:'https://blogshakti.org.in/'}],notes:'Bluespec SystemVerilog (BSV) RTL open-source RISC-V cores (E/C/I-class), shakti-sdk, and shakti-linux by IIT Madras RISE Group'},
-  {order:16,title:'Starfield Labs AI Hackathons',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',url:'https://starfieldlabs.ai/',urlLabel:'starfieldlabs.ai',sources:[{label:'Starfield Labs (formerly LabLab.ai)',url:'https://starfieldlabs.ai/'}],notes:'Agentic AI, Dark Factory multi-agent & AI game hackathons on Starfield Labs (formerly LabLab.ai); verify active challenge dates on portal'},
-  {order:17,title:'BOSS Challenge · Chaincode Bitcoin',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',deadline:'2026-12-31',url:'https://bosschallenge.xyz/',urlLabel:'bosschallenge.xyz',sources:[{label:'Chaincode BOSS Challenge',url:'https://bosschallenge.xyz/'},{label:'Bitshala Portal',url:'https://app.bitshala.org'}],notes:'2027 cohort: Jan 11 – Feb 19, 2027 (apps close end of Dec 2026) · 6-week self-paced pipeline toward Bitcoin Core, BDK, LDK & rust-bitcoin'},
-  {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',url:'https://halluminate.ai/experts',urlLabel:'halluminate.ai/experts',sources:[{label:'Halluminate Experts',url:'https://halluminate.ai/experts'}],notes:'4–6 month fellowship ($5,000/mo stipend + compute, data & weekly mentorship) building RL environments & benchmarks for frontier AI agents'}
+  {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',sources:[{label:'GSoC orgs explorer',url:'https://espionage.vercel.app/orgs'}],notes:'GSoC organization and contributor PR analytics directory',strategy:'Filter for orgs accepting ≥ 5 slots/yr with active PR merges and winter commits, then mirror past finalists’ first 3 merged PRs before proposal day.'},
+  {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',verified:true,checked:'2026-12-09',url:'https://community.cncf.io/merge-forward/',urlLabel:'community.cncf.io/merge-forward',sources:[{label:'CNCF Merge Forward',url:'https://community.cncf.io/merge-forward/'},{label:'CNCF Slack (#merge-forward)',url:'https://slack.cncf.io/'}],notes:'CNCF peer mentorship; monthly meetings on 1st Tuesday — active mentor forms shared in #merge-forward',strategy:'Join #merge-forward on CNCF Slack before the 1st Tuesday monthly call, land 1–2 docs/test PRs in a target CNCF repo first, then submit the form.'},
+  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://layer5.io/community/mentorship-programs',urlLabel:'layer5.io/mentorship',sources:[{label:'Layer5 Mentorship',url:'https://layer5.io/community/mentorship-programs'},{label:'Meshery',url:'https://github.com/meshery/meshery'},{label:'Mesa (Freedesktop GitLab)',url:'https://gitlab.freedesktop.org/mesa/mesa'},{label:'Blowhorn AI',url:'https://github.com/blowhorn-ai'},{label:'Solana Foundation',url:'https://solana.org/'},{label:'X.Org EVoC status (sunset)',url:'https://www.x.org/wiki/Events/EVoC/'}],notes:'Layer5 / Meshery (GSoC & LFX), Mesa 3D (gitlab.freedesktop.org/mesa/mesa; X.Org EVoC is sunset so use GSoC/NLnet), Blowhorn AI (github.com/blowhorn-ai), and Solana grants',strategy:'Pick 1 ecosystem wedge: Layer5/Meshery for fast GSoC & LFX mentorships, Mesa 3D via GSoC/NLnet Open Internet Stack (EVoC sunset), or Solana Rust grants + Superteam Earn.'},
+  {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',sources:[{label:'Bitshala portal',url:'https://app.bitshala.org'},{label:'Bitshala.org',url:'https://bitshala.org/'}],notes:'Cohort-based Bitcoin FOSS fellowships & study cohorts (Mastering/Programming Bitcoin, Protocol Dev)',strategy:'Finish one study cohort with active weekly seminar participation, then roll directly into Chaincode BOSS Challenge & Bitcoin FOSS fellowships.'},
+  {order:5,title:'OpenSSF',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://openssf.org/',urlLabel:'openssf.org',sources:[{label:'openssf.org',url:'https://openssf.org/'},{label:'github.com/ossf',url:'https://github.com/ossf'}],notes:'Open Source Security Foundation mentorships (TUF, GITTUF, SBOMit; also under LFX Mentorship)',strategy:'Contribute fuzzing, SBOM, or signing test fixes to GITTUF, Scorecard, or TUF ahead of LFX Spring/Summer terms to stand out among supply-chain applicants.'},
+  {order:6,title:'PBWoC · Point Blank Winter of Code',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',deadline:'2026-12-14',url:'https://pointblank.club/woc/',urlLabel:'pointblank.club/woc',sources:[{label:'Point Blank WoC',url:'https://pointblank.club/woc/'}],notes:'Student-run open-source winter contribution program by Point Blank (Bangalore) · maintainer registration thru mid-Dec, projects announced & coding opens Dec 14',strategy:'Use PBWoC as a high-velocity Dec–Jan sprint: claim 2–3 well-scoped issues on Dec 14 launch day and merge tested PRs rapidly ahead of GSoC/MLH.'},
+  {order:7,title:'Contribute to Hugging Face containers',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://huggingface.co/docs/hub/containers',urlLabel:'huggingface.co/docs/hub/containers',sources:[{label:'Container Repos docs',url:'https://huggingface.co/docs/hub/containers'},{label:'Docker Spaces docs',url:'https://huggingface.co/docs/hub/spaces-sdks-docker'},{label:'HUGS Docker docs',url:'https://huggingface.co/docs/hugs/docker'}],notes:'OCI Container Repos on HF Hub (cr.hf.co) via hf containers CLI, Docker, or Podman',strategy:'Publish reproducible slim CPU/CUDA agent containers on cr.hf.co paired with open benchmarks (like Adaptive Intelligence Challenge) and clean READMEs.'},
+  {order:8,title:'Amplify Your Ideas Hackathon (AWS)',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',deadline:'2027-01-15',url:'https://builder.aws.com',urlLabel:'builder.aws.com',sources:[{label:'AWS Builder Center',url:'https://builder.aws.com'}],notes:'Dec 7, 2026 – Feb 22, 2027 · Submission deadline Jan 15, 2027 · $100k cash + $50k AWS credits',strategy:'Strict checklist: prove Amplify skill install in AWS Agent Toolkit, deploy a live free-tier Amplify URL, link public GitHub + <3m demo video, publish a 500+ word Builder Center article with projected cost, and pick 1 exact category tag.'},
+  {order:9,title:'AWS Builder Center full account',category:'Builder / Account',status:'listed',verified:true,checked:'2026-12-09',url:'https://builder.aws.com',urlLabel:'builder.aws.com',sources:[{label:'AWS Builder Center',url:'https://builder.aws.com'}],notes:'AWS Builder Center profile for hackathon registration, team formation (up to 5), and build articles',strategy:'Set up your profile early and publish 2+ hands-on AWS build articles — the same portfolio directly unlocks Amplify Hackathon & AWS Community Builders (~$500 credits).'},
+  {order:10,title:'Paytm merchandise design (Deck the Pixels · Adobe & Nano Banana)',category:'Design / Content',status:'listed',verified:true,checked:'2026-12-09',url:'https://devpost.com/',urlLabel:'devpost.com',sources:[{label:'Devpost challenges',url:'https://devpost.com/'}],notes:'Deck the Pixels: Google & Adobe Nano Banana Photoshop challenge on Devpost; combine with Paytm merch design concept',strategy:'Deliver a crisp apparel/merch mockup pack showing layered Adobe + Nano Banana iteration steps so visual polish doubles as an engineering workflow case study.'},
+  {order:11,title:'Blogs & channels in public space',category:'Design / Content',status:'listed',verified:false,checked:'2026-12-09',sources:[],notes:'Personal goal: publish technical blogs and community channels consistently',strategy:'Repurpose every hackathon build or security finding twice: one deep paid pitch (DigitalOcean $400 / LWN.net $400+) and one fast Builder Center / portfolio breakdown.'},
+  {order:12,title:'Hive Forensics (AI Agents / Knolo)',category:'Open source',status:'listed',verified:true,checked:'2026-12-09',url:'https://github.com/HiveForensics-AI/knolo-core',urlLabel:'HiveForensics-AI/knolo-core',sources:[{label:'Knolo Core',url:'https://github.com/HiveForensics-AI/knolo-core'},{label:'Knolo Agents (Rust/TS)',url:'https://github.com/HiveForensics-AI/Knolo-Agents'},{label:'knolo.org',url:'https://knolo.org/'}],notes:'Hive Forensics AI: local-first Verifiable Knowledge Images for agents (knolo-core CLI + Knolo-Agents Rust runtime / TypeScript SDK)',strategy:'Ship high-signal PRs on knolo-core / Knolo-Agents (Rust/TS SDK tests, verifiable Knowledge Image adapters) and reuse as DFIR portfolio proof for Black Hat / CyberPeace.'},
+  {order:13,title:'My portfolio',category:'Portfolio',status:'listed',verified:true,checked:'2026-12-09',url:'https://www.terishim.com',urlLabel:'terishim.com',sources:[{label:'terishim.com',url:'https://www.terishim.com'}],notes:'Personal portfolio website',strategy:'Keep 3 flagship systems/AI/security repos pinned above the fold with latency/benchmark metrics and live links — fellowship reviewers skim in <20 seconds.'},
+  {order:14,title:'2027 Winter Online Hackathon | PecuLab Taiwan – Seattle Bridge',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',url:'https://github.com/peculab',urlLabel:'github.com/peculab',sources:[{label:'PecuLab GitHub (NTNU)',url:'https://github.com/peculab'}],notes:'PecuLab (Prof. Pecu Tsai, NTNU) Taiwan–Seattle EduOpportunity & multi-agent projects; no separate 2027 public hackathon listing indexed — verify private invite link',strategy:'Inspect PecuLab’s public EduOpportunity multi-agent repos on github.com/peculab and confirm club/organizer invite access before allocating sprint time.'},
+  {order:15,title:'SHAKTI BSV (Bluespec RISC-V)',category:'Hardware / RISC-V',status:'listed',verified:true,checked:'2026-12-09',url:'https://gitlab.com/shaktiproject',urlLabel:'gitlab.com/shaktiproject',sources:[{label:'SHAKTI GitLab',url:'https://gitlab.com/shaktiproject'},{label:'SHAKTI Processor (IIT Madras)',url:'https://shakti.org.in/'},{label:'SHAKTI Blog',url:'https://blogshakti.org.in/'}],notes:'Bluespec SystemVerilog (BSV) RTL open-source RISC-V cores (E/C/I-class), shakti-sdk, and shakti-linux by IIT Madras RISE Group',strategy:'Set up bsc + Verilator locally, build a peripheral example in shakti-sdk (gitlab.com/shaktiproject), and pair cleanly with Tiny Tapeout / Hackaday Prize.'},
+  {order:16,title:'Starfield Labs AI Hackathons',category:'Hackathon',status:'listed',verified:true,checked:'2026-12-09',url:'https://starfieldlabs.ai/',urlLabel:'starfieldlabs.ai',sources:[{label:'Starfield Labs (formerly LabLab.ai)',url:'https://starfieldlabs.ai/'}],notes:'Agentic AI, Dark Factory multi-agent & AI game hackathons on Starfield Labs (formerly LabLab.ai); verify active challenge dates on portal',strategy:'Monitor starfieldlabs.ai for weekend Dark Factory multi-agent sprints where reusable tool-calling or memory harnesses ship fast.'},
+  {order:17,title:'BOSS Challenge · Chaincode Bitcoin',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',deadline:'2026-12-31',url:'https://bosschallenge.xyz/',urlLabel:'bosschallenge.xyz',sources:[{label:'Chaincode BOSS Challenge',url:'https://bosschallenge.xyz/'},{label:'Bitshala Portal',url:'https://app.bitshala.org'}],notes:'2027 cohort: Jan 11 – Feb 19, 2027 (apps close end of Dec 2026) · 6-week self-paced pipeline toward Bitcoin Core, BDK, LDK & rust-bitcoin',strategy:'Apply before Dec 31, clear every weekly test suite on time during Jan 11 – Feb 19, and convert completion into OpenSats grants or Summer of Bitcoin proposals.'},
+  {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',verified:true,checked:'2026-12-09',url:'https://halluminate.ai/experts',urlLabel:'halluminate.ai/experts',sources:[{label:'Halluminate Experts',url:'https://halluminate.ai/experts'}],notes:'4–6 month fellowship ($5,000/mo stipend + compute, data & weekly mentorship) building RL environments & benchmarks for frontier AI agents',strategy:'Pitch a scoped benchmark or multi-step RL verifier environment (code, forensics, or quantitative analysis) backed by reproducible baseline eval metrics.'}
 ];
 
 export const nicheProPrograms = [
@@ -57,10 +57,31 @@ export const proReadinessChecklist = [
 ];
 
 export const programBriefs = {
+  'Google Summer of Code':{
+    summary:'Paid global open-source mentorship (~175h–350h; India PPP stipends typically scale ~$1,500–$6,000 USD base adjusted via Payoneer in 45% midterm + 55% final installments).',
+    schedule:'Orgs apply Jan 19–Feb 3 · Accepted orgs announced Feb 19 · Discuss ideas Feb 19–Mar 15 · Proposals due Mar 16–31 · Coding May–Sep.',
+    eligibility:'18+ years old, open to students & beginner FOSS developers globally (non-embargoed regions).',
+    strategy:'Shortlist 2 orgs early via espionage.vercel.app/orgs (≥ 5 slots/yr), ship 2–3 tested PRs in Feb–early Mar before opening your proposal, get public mentor feedback on architecture/timeline, and respect channel rules (no unsolicited private DMs).',
+    links:[
+      {label:'summerofcode.withgoogle.com',url:'https://summerofcode.withgoogle.com/'},
+      {label:'GSoC org analytics',url:'https://espionage.vercel.app/orgs'}
+    ]
+  },
+  'Summer of Bitcoin':{
+    summary:'Multi-stage global summer internship training university students in Bitcoin open-source code & design.',
+    schedule:'Applications open early year (~Feb) → 4-week hands-on Bootcamp Challenge → Idea/Proposal phase → Summer project coding.',
+    eligibility:'University students globally across Developer or Designer tracks.',
+    strategy:'4-stage funnel strategy: pass screening with clean GitHub + systems/Bitcoin repo proof; crush every weekly Bootcamp challenge (tx parser/PSBT); pick 1 target org from SoB history and ship an upstream PR + milestone breakdown before proposal cutoff.',
+    links:[
+      {label:'summerofbitcoin.org',url:'https://www.summerofbitcoin.org/'},
+      {label:'Bitshala cohorts',url:'https://app.bitshala.org'}
+    ]
+  },
   'MLH Fellowship':{
     summary:'12-week remote internship alternative in ~10-person Pods across Open Source, Software Engineering / Externship, SRE, and Web3 tracks (~20 hrs/wk, $1,000–$5,000 educational stipend).',
     schedule:'Spring 2027 deadline: Jan 4, 2027 (Batch: Jan 25 – Apr 16, 2027) · Summer: Jun–Aug (apps Feb–Apr) · Fall: Sep–Dec (apps Jun–Aug)',
     eligibility:'18+, non-embargoed countries, proficient coding sample on GitHub, and prior MLH Hackathon or Global Hack Week participation.',
+    strategy:'Complete 1 MLH Global Hack Week / Devpost sprint first, submit your cleanest well-tested GitHub repo with clear setup docs + unit tests, and articulate collaborative code-review habits in interviews.',
     links:[
       {label:'fellowship.mlh.io',url:'https://fellowship.mlh.io/'},
       {label:'github.com/MLH-Fellowship',url:'https://github.com/MLH-Fellowship'}
@@ -70,13 +91,74 @@ export const programBriefs = {
     summary:'Paid 12-week remote FOSS & open-science internships ($7,000 USD total: $3,000 after Feedback #1 + $4,000 after Feedback #3; 30 hrs/wk).',
     schedule:'Dec 2026–Mar 2027 cohort active (Dec 7 – Mar 8). Next May–Aug 2027 cohort: community sign-ups Jan–Feb 2027, project submissions Mar 2027, initial apps typically open Feb 2027.',
     eligibility:'Initial eligibility screening → Contribution period (small mentor-guided tasks/PRs) → Final project application.',
+    strategy:'Pass initial essay screening with concrete examples of barriers + locked 30h/wk availability, then focus exclusively on 1–2 responsive communities (Rust, Servo, OTel, GNOME, OCaml) and log every merged contribution during the contribution window.',
     links:[
       {label:'outreachy.org',url:'https://www.outreachy.org/'},
       {label:'Apply guide',url:'https://www.outreachy.org/apply/'},
       {label:'Communities',url:'https://www.outreachy.org/communities/'}
     ]
+  },
+  'LFX Mentorship':{
+    summary:'Paid 12-week Linux Foundation / CNCF / OpenSSF mentorships ($1,000–$6,600 USD PPP model post-Jul 2026 · 50% midterm + 50% final evaluation payouts).',
+    schedule:'3 cohorts per year (Spring, Summer, Fall) with rolling project-specific deadlines on mentorship.lfx.linuxfoundation.org.',
+    eligibility:'Students & first-time Linux Foundation mentees globally eligible per project listing.',
+    strategy:'Focus on listed orgs (Layer5/Meshery, OpenSSF, etcd, Kyverno, WasmEdge, Jaeger): merge 1 bug fix or test improvement BEFORE term applications close, write a crisp cover letter citing PR links, and join public Slack/community calls.',
+    links:[
+      {label:'LFX Mentorship',url:'https://mentorship.lfx.linuxfoundation.org/'},
+      {label:'CNCF Merge Forward',url:'https://community.cncf.io/merge-forward/'}
+    ]
+  },
+  'Season of KDE':{
+    summary:'Annual winter KDE outreach program (code + non-code: docs, UI, web, QA); awards €300–€1,000 cash prizes, certificates & swags.',
+    schedule:'Mid-Dec to Mid-Jan application/proposal window · Early Jan selection · Jan–Mar 8–12 week mentorship period.',
+    eligibility:'Open worldwide to beginners, students, and non-students alike.',
+    strategy:'High-yield winter warm-up before GSoC: join KDE Matrix / mailing lists in December, solve 1 small bug/UI/docs fix in KDE (KEcoLab, Kdenlive, Plasma), and pitch a scoped 8-week SoK project.',
+    links:[
+      {label:'season.kde.org',url:'https://season.kde.org/'},
+      {label:'KDE Invent',url:'https://invent.kde.org'}
+    ]
+  },
+  'Regular open source contributions':{
+    summary:'Continuous year-round upstream engineering building undeniable proof-of-work across systems, AI tooling, security & DevTools.',
+    schedule:'Rolling weekly cadence · pick 2–3 core upstream repos per quarter.',
+    eligibility:'No application gate — start directly via good-first-issues, fuzzers, benchmarks & reproductions.',
+    strategy:'Avoid drive-by README edits: hunt flaky tests, missing benchmarks, security fuzz harnesses, or real bug reproductions, then convert maintainer trust into GSoC, LFX, NLnet, Sovereign Tech Fund, or Trail of Bits roles.',
+    links:[
+      {label:'AOSSIE Ell-ena',url:'https://github.com/AOSSIE-Org/Ell-ena'},
+      {label:'OpenSSF GitHub',url:'https://github.com/ossf'}
+    ]
   }
 };
+
+export const bugBountyStrategies = [
+  {
+    id:'juspay-vdp',
+    title:'Juspay Vulnerability Disclosure Strategy',
+    scope:'In-scope: Juspay & HyperPG production web domains/APIs explicitly listed in VDP · Out-of-scope: third-party vendors, DoS/DDoS, social engineering & live payment disruption.',
+    strategy:'Focus strictly on non-destructive authorization boundaries: IDOR/BOLA on merchant/order state APIs, webhook signature validation bugs, payment callback replay/state-machine skips, and tenant isolation — always attach a crisp minimal PoC and business impact.'
+  },
+  {
+    id:'oss-bounty-stack',
+    title:'OSS Patch Rewards & Web3 Audit Strategy',
+    scope:'Stack CodeHawks First Flights → Sherlock ($50k–$300k) → Cantina ($50k–$2M+) & Google Patch Rewards ($100–$15k).',
+    strategy:'Traditional OSS VRP bug reports on Google products (Go/Angular/Protobuf) were paused for AI spam — prioritize proactive Patch Rewards security hardening PRs/fuzzing harnesses, and use invariant/differential testing on Rust/Solidity audit contests.'
+  }
+];
+
+export const studyStrategies = [
+  {
+    id:'dsa-icpc-cadence',
+    title:'DSA & Competitive Contests Strategy (ICPC / Hacker Cup / Quant)',
+    cadence:'3×90-min timed pattern blocks + 1×5h weekend virtual regional set.',
+    strategy:'Do not grind random easy problems: train graph shortest paths, DP on trees/DAGs, binary search on answer, and fast C++/Rust stress-testing harness debugging — directly converts into ICPC, Meta Hacker Cup, and WorldQuant BRAIN / IMC Prosperity rounds.'
+  },
+  {
+    id:'academics-pow-bridge',
+    title:'College Academics ↔ Fellowship & Lab Alignment Strategy',
+    cadence:'Reserve 10–15 hrs/wk (Dec–Feb peak) around semester labs for applications & upstream PRs.',
+    strategy:'Turn mandatory college mini-projects and electives into public portfolio artifacts: e.g., OS/Compilers labs → LFX/LLVM/SHAKTI RISC-V; Networks/Security → picoCTF/Patch Rewards/Black Hat scholarship; ML electives → SPAR/MATS/Halluminate reproducible evals.'
+  }
+];
 
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});
 const devpost = (id,title,slug,submit,extra = {}) =>

@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs, bugBountyStrategies, studyStrategies} from './opportunities.js';
 import {atlasTracks, atlasOpportunities} from './opportunity-atlas.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
@@ -346,7 +346,19 @@ function eventDrawer(event) {
   for (const track of evidence.tracks) tags.append(element('li',track));
   awards.append(tags,table(['Award','Published value'],evidence.awards,'Prize breakdown unconfirmed.'));
   columns.append(timeline,awards);
-  drawer.append(columns,linkList([
+  drawer.append(columns);
+  if (evidence.strategy || evidence.checklist?.length) {
+    const stratBox = element('div','','program-brief');
+    stratBox.append(element('h4','Winning strategy & execution'));
+    if (evidence.strategy) stratBox.append(element('p',evidence.strategy));
+    if (evidence.checklist?.length) {
+      const list = element('ul','','project-topics');
+      for (const step of evidence.checklist) list.append(element('li',step));
+      stratBox.append(list);
+    }
+    drawer.append(stratBox);
+  }
+  drawer.append(linkList([
     ...(event.source ? [{label:event.platform === 'Devpost' ? 'Open Devpost event' : 'Open event listing',url:event.source}] : []),
     ...evidence.links
   ]));
@@ -792,6 +804,7 @@ function showOpen(openId,organizationId) {
           element('p',brief.summary),
           element('p','Schedule: ' + brief.schedule,'meta'),
           element('p','Eligibility: ' + brief.eligibility,'meta'),
+          ...(brief.strategy ? [element('p','Winning strategy: ' + brief.strategy)] : []),
           linkList(brief.links)
         );
         box.append(card);
@@ -870,12 +883,19 @@ function showBug() {
   };
   search.addEventListener('input',renderRows);
   renderRows();
+  const stratWrap = element('div','','evidence-grid');
+  for (const item of bugBountyStrategies) {
+    const box = element('div','','program-brief');
+    box.append(element('h4',item.title),element('p',item.scope,'meta'),element('p','Strategy: ' + item.strategy));
+    stratWrap.append(box);
+  }
   panel.append(
     sectionHead('Bug bounty',button('Download CSV',() => csv('dayboard-bug-bounty.csv',[
       ['Company','Program','Deadline','Status','Source'],
       ...visible().map(item => [item.title,item.type,item.deadline || '—',local.bugStatus[item.id] ?? 'watching',item.url ?? ''])
     ]))),
-    element('p','Track disclosure programs, update your hunting status, and add extra programs in this browser.'),
+    element('p','Track disclosure programs, update your hunting status, and apply scope-first vulnerability research strategies.'),
+    stratWrap,
     toolbar,
     body
   );
@@ -952,13 +972,14 @@ function showTwitterLinkedin() {
           title:row.title,
           badges:[[row.category,''],[row.verified === false ? 'Local note' : 'Verified',row.verified === false ? 'review' : 'verified']],
           subtitle:row.notes || '',
+          reward:row.strategy ? 'Strategy: ' + row.strategy : '',
           deadlineText:row.deadline ? displayDate(row.deadline) + (left ? ' · ' + left : '') : 'Rolling / check portal',
           statusControl:statusCell,
           primaryUrl:row.url || (row.sources?.[0]?.url ?? ''),
           removeBtn,
           drawerOpen,
           onToggleDrawer:() => { selectedKey = drawerOpen ? null : row.key; renderRows(); },
-          drawerNode:drawerOpen ? buildEvidenceDrawer('social-detail-' + row.key,row.title,[['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes]],row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),row.verified !== false && !row.custom,row.checked) : null
+          drawerNode:drawerOpen ? buildEvidenceDrawer('social-detail-' + row.key,row.title,[['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes],...(row.strategy ? [['Action strategy',row.strategy]] : [])],row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),row.verified !== false && !row.custom,row.checked) : null
         };
       }),'No items match these filters.'));
       return;
@@ -972,6 +993,7 @@ function showTwitterLinkedin() {
         document.getElementById(toggleId)?.focus({preventScroll:true});
       }));
       if (row.notes) titleBox.append(element('span',row.notes,'meta'));
+      if (row.strategy) titleBox.append(element('span','Strategy: ' + row.strategy,'meta'));
       const evPill = element('span',row.verified === false ? 'Local note' : 'Verified','pill ' + (row.verified === false ? 'review' : 'verified'));
       const statusCell = statusSelect('Status for ' + row.title,Object.entries(statusLabels),row.effectiveStatus,value => {
         row.effectiveStatus = value;
@@ -996,7 +1018,7 @@ function showTwitterLinkedin() {
         injectDrawerRow(grid,'social-toggle-' + selectedKey,6,buildEvidenceDrawer(
           'social-detail-' + selectedKey,
           row.title,
-          [['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes]],
+          [['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes],...(row.strategy ? [['Action strategy',row.strategy]] : [])],
           row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),
           row.verified !== false && !row.custom,
           row.checked
@@ -1011,8 +1033,8 @@ function showTwitterLinkedin() {
   renderRows();
   const socialHeadActions = element('div','','panel-actions');
   socialHeadActions.append(viewSwitch(() => render('twitter-linkedin')),button('Download CSV',() => csv('dayboard-twitter-linkedin-programs.csv',[
-    ['#','Program / item','Category','Status','Link','Notes'],
-    ...visible().map(row => [row.order,row.title,row.category,statusLabels[row.effectiveStatus] ?? 'Listed',row.url ?? '',row.notes ?? ''])
+    ['#','Program / item','Category','Status','Link','Notes','Strategy'],
+    ...visible().map(row => [row.order,row.title,row.category,statusLabels[row.effectiveStatus] ?? 'Listed',row.url ?? '',row.notes ?? '',row.strategy ?? ''])
   ])));
   panel.append(
     sectionHead('Twitter / LinkedIn programs',socialHeadActions),
@@ -1035,8 +1057,15 @@ function showStudy(openId) {
   panel.append(sectionHead('DSA & college academics',button('Download CSV',() => csv('dayboard-study.csv',[
     ['Track','Topic or task','Due date','Completed','Notes'],
     ...local.study.map(row => [row.track,row.title,row.date || '—',row.done ? 'Yes' : 'No',row.notes])
-  ]))),element('p','Add a topic or assignment with an optional due date, mark tasks complete, or remove finished items. Dated entries are ordered earliest first.'));
+  ]))),element('p','Add a topic or assignment with an optional due date, mark tasks complete, and pair weekly study blocks with application strategies.'));
   if (message) panel.append(element('p',message,'form-alert'));
+  const studyStratWrap = element('div','','evidence-grid');
+  for (const item of studyStrategies) {
+    const box = element('div','','program-brief');
+    box.append(element('h4',item.title),element('p',item.cadence,'meta'),element('p','Strategy: ' + item.strategy));
+    studyStratWrap.append(box);
+  }
+  panel.append(studyStratWrap);
   const tracks = ['DSA preparation','College academics'];
   for (const [index,track] of tracks.entries()) {
     const rows = local.study.filter(row => row.track === track).sort((a,b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || (a.date || '9999').localeCompare(b.date || '9999'));
@@ -1112,7 +1141,7 @@ function collectRadarItems(now = Date.now()) {
       sources,
       verified:true,
       jump:'#hackathons/' + row.id,
-      note:row.note || '',
+      note:[row.note || '',details?.strategy ? 'Strategy: ' + details.strategy : ''].filter(Boolean).join(' — '),
       progressValue:progress,
       progressOptions:[['not-started','Not started'],['registered','Registered'],['submitted','Submitted'],['skipped','Skipped']],
       onProgress:val => { local.hackathonProgress[row.id] = val; }

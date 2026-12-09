@@ -188,11 +188,18 @@ const cap = await mod('capture.js');
 const stor = await mod('storage.js');
 const gpath = await mod('graph-path.js');
 
-for (const key of Object.keys(opp.programBriefs)) assert.ok(opp.programs.includes(key));
-for (const h of opp.hackathons) assert.ok(details.eventDetails[h.id], `Missing eventDetails for ${h.id}`);
+for (const key of opp.programs) {
+  assert.ok(opp.programBriefs[key], `Missing programBrief for ${key}`);
+  assert.ok(opp.programBriefs[key].strategy?.length > 15, `Missing strategy on programBrief ${key}`);
+}
+for (const h of opp.hackathons) {
+  assert.ok(details.eventDetails[h.id], `Missing eventDetails for ${h.id}`);
+  assert.ok(details.eventDetails[h.id].strategy?.length > 15, `Missing strategy on hackathon ${h.id}`);
+}
 assert.equal(opp.twitterLinkedinPrograms.length, 18);
 for (const item of opp.twitterLinkedinPrograms) {
   assert.ok(item.checked, `Missing checked date on social #${item.order}`);
+  assert.ok(item.strategy?.length > 15, `Missing strategy on social #${item.order}`);
   if (item.verified !== false) {
     assert.ok(item.sources?.length >= 1, `Missing sources on verified social #${item.order}`);
     for (const s of item.sources) assert.match(s.url, /^https:\/\//);
@@ -201,11 +208,15 @@ for (const item of opp.twitterLinkedinPrograms) {
 assert.equal(opp.nicheProPrograms.length, 16);
 for (const item of opp.nicheProPrograms) {
   assert.ok(item.checked && item.sources?.length >= 1, `Missing evidence on niche ${item.id}`);
+  assert.ok(item.strategy?.length > 15, `Missing strategy on niche ${item.id}`);
   for (const s of item.sources) assert.match(s.url, /^https:\/\//);
 }
 for (const item of atlas.atlasOpportunities) {
   assert.ok(item.checked && item.sources?.length >= 1, `Missing evidence on atlas ${item.id}`);
+  assert.ok(item.playbook?.length > 15, `Missing playbook on atlas ${item.id}`);
 }
+assert.ok(opp.bugBountyStrategies.length >= 2 && opp.bugBountyStrategies.every(b => b.strategy?.length > 15));
+assert.ok(opp.studyStrategies.length >= 2 && opp.studyStrategies.every(s => s.strategy?.length > 15));
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'MLH Fellowship').length, 6);
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'Outreachy').length, 11);
 

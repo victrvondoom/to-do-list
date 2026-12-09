@@ -3,45 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A public dashboard for hackathons, open-source programs, bug bounty, and study planning.">
-<title>Dayboard · Opportunity dashboard</title>
+<meta name="description" content="A unified, source-backed command center for hackathons, open-source fellowships, research internships, grants, bug bounties, and dependency mapping.">
+<title>Dayboard · Opportunity Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./dashboard.css">
 <script type="module" src="./dashboard.js"></script>
 </head>
 <body>
+<header class="topbar">
+  <a class="brand" href="#radar"><span aria-hidden="true">◇</span> Dayboard</a>
+  <nav aria-label="Dashboard sections" id="navigation">
+    <a data-section="radar" href="#radar">Radar</a>
+    <a data-section="hackathons" href="#hackathons">Hackathons</a>
+    <a data-section="open-source" href="#open-source">Open source</a>
+    <a data-section="twitter-linkedin" href="#twitter-linkedin">Twitter / LinkedIn</a>
+    <a data-section="niche-pro" href="#niche-pro">Niche &amp; pro</a>
+    <a data-section="atlas" href="#atlas">Atlas</a>
+    <a data-section="study" href="#study">Study</a>
+    <a data-section="bug-bounty" href="#bug-bounty">Bounties</a>
+    <a data-section="map" href="#map">Node map</a>
+  </nav>
+  <div class="topbar-actions">
+    <button id="github-open" type="button">GitHub</button>
+    <button id="export-json" class="cta" type="button">Export JSON</button>
+  </div>
+</header>
 <div class="layout">
-<aside class="side">
-<a class="brand" href="./"><span aria-hidden="true">◇</span> Dayboard</a>
-<nav aria-label="Dashboard sections" id="navigation">
-<a data-section="radar" href="#radar">Catch-up radar</a>
-<a data-section="hackathons" href="#hackathons">Hackathons</a>
-<a data-section="open-source" href="#open-source">Open source contributions</a>
-<a data-section="bug-bounty" href="#bug-bounty">Bug bounty</a>
-<a data-section="study" href="#study">DSA &amp; college academics</a>
-<a data-section="twitter-linkedin" href="#twitter-linkedin">Twitter / LinkedIn programs</a>
-<a data-section="niche-pro" href="#niche-pro">Niche &amp; pro programs</a>
-</nav>
-<div class="side-bottom"><a href="./map.html">Open node map</a><button id="github-open">GitHub settings</button></div>
-</aside>
 <main>
-<header class="bar"><span>Opportunity dashboard</span><div><button id="export-json">Download JSON</button></div></header>
 <section class="overview" aria-labelledby="overview-title">
+<div class="arch-frame" aria-hidden="true"></div>
 <div class="overview-copy">
-<h1 id="overview-title">Opportunity dashboard</h1>
-<p>Track deadlines, contributions, and your study plan.</p>
+<p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> UNIFIED OPPORTUNITY LEDGER · PRIMARY-SOURCE VERIFIED</p>
+<h1 id="overview-title">Every deadline mapped,<br><em>with verified evidence.</em></h1>
+<p class="lead">One workspace for hackathons, GSoC, Outreachy, MLH, research labs, micro-grants, bug bounties, and your interactive node graph.</p>
+<div class="hero-actions">
 <a class="next" id="next" href="#hackathons"><span>Next confirmed deadline</span><strong id="next-name">—</strong><time id="next-date"></time></a>
+<a class="ghost-cta" href="#map">Open node map ◈</a>
+</div>
+<div class="hero-metrics" id="hero-metrics" aria-label="Workspace telemetry"></div>
 </div>
 <section class="globe" id="region-globe" aria-labelledby="globe-title">
 <div class="globe-head"><h2 id="globe-title">World clock</h2><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
 <canvas tabindex="0" aria-label="World globe. Drag or use arrow keys to rotate. Choose a region below."></canvas>
 <div class="regions" aria-label="Regions"></div>
 <div class="globe-detail" aria-live="polite"></div>
-<p class="globe-caption">Regional clocks and illustrative routes.</p>
+<p class="globe-caption">Live regional clocks and contributor hubs.</p>
 </section>
 </section>
 <div class="topics" id="topics" aria-label="Sections"></div>
 <section class="panel" id="content" aria-live="polite"></section>
-<footer>Workspace entries and GitHub settings are saved in this browser.</footer>
+<footer>All workspace entries, pipeline stages, and node graphs run in one unified view and save locally in this browser.</footer>
 </main>
 </div>
 <dialog id="github" aria-labelledby="github-title">

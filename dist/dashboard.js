@@ -1,10 +1,13 @@
 import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs} from './opportunities.js';
+import {atlasTracks, atlasOpportunities} from './opportunity-atlas.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
+import {mountMap} from './map.js';
 import {eventDetails} from './event-details.js';
 import {aossieResearch,cohortTiers} from './selection-research.js';
 import {sobData} from './sob-data.js';
 import {renderSob,sobRoute} from './sob-tracker.js';
+import {readState,writeState} from './storage.js';
 
 const sections = [
   ['radar','Catch-up radar','Urgent & today','⚡'],
@@ -13,19 +16,32 @@ const sections = [
   ['bug-bounty','Bug bounty','Disclosure programs','◈'],
   ['study','DSA & college academics','Study notes & due dates','▤'],
   ['twitter-linkedin','Twitter / LinkedIn programs','Social feed shortlist','✦'],
-  ['niche-pro','Niche & pro programs','Grants, fellowships & playbooks','★']
+  ['niche-pro','Niche & pro programs','Grants, fellowships & playbooks','★'],
+  ['atlas','Opportunity atlas',atlasTracks.length + ' opportunity tracks','✧'],
+  ['map','Node map','Interactive dependency graph','❖']
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'dayboard-opportunities-local-v1';
 const defaultLocal = () => ({
   organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],
   twitterLinkedin:[],twitterLinkedinStatus:{},customHackathons:[],hackathonProgress:{},
-  orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[],nichePro:[],nicheStatus:{},proChecks:[]
+  orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[],nichePro:[],nicheStatus:{},proChecks:[],
+  atlasCustom:[],atlasStatus:{}
 });
 let local = defaultLocal();
 function loadLocal() {
-  local = defaultLocal();
-  try { local = {...local,...JSON.parse(localStorage.getItem(storageKey) ?? '{}')}; }
+  const base = defaultLocal();
+  local = base;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+    if (!parsed || typeof parsed !== 'object') return;
+    for (const [key,defVal] of Object.entries(base)) {
+      const val = parsed[key];
+      if (Array.isArray(defVal)) local[key] = Array.isArray(val) ? val : defVal;
+      else if (typeof defVal === 'object') local[key] = val && typeof val === 'object' && !Array.isArray(val) ? val : defVal;
+      else if (typeof defVal === 'string') local[key] = typeof val === 'string' ? val : defVal;
+    }
+  }
   catch { /* The public dashboard still works when local storage is unavailable. */ }
 }
 loadLocal();
@@ -62,6 +78,27 @@ function brandLabel(title,src) {
   if (src) label.append(image(src));
   label.append(document.createTextNode(title));
   return label;
+}
+function mapTaskExists(sourceId) {
+  try {
+    const state = readState();
+    return state.tasks.some(t => t?.sourceUid === sourceId);
+  } catch { return false; }
+}
+function pushItemToMap({sourceId,title,parentId,due = '',note = ''}) {
+  try {
+    const state = readState();
+    if (!state.tasks.some(t => t?.sourceUid === sourceId)) {
+      const id = 'map-task-' + crypto.randomUUID();
+      const targetParent = state.groups.some(g => g.id === parentId) ? parentId : 'atlas';
+      state.tasks.push({id,sourceUid:sourceId,title:'Action: ' + title,project:'Opportunity atlas',due,done:false,note});
+      state.parents[id] = targetParent;
+      writeState(state);
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 function linkList(items) {
   const group = element('div','','link-list');
@@ -113,6 +150,105 @@ function removeButton(label,onRemove) {
   btn.className = 'danger-quiet';
   btn.setAttribute('aria-label',label);
   return btn;
+}
+function evidenceToggle(id,title,isOpen,onToggle) {
+  const btn = button(title,onToggle);
+  btn.className = 'event-toggle';
+  btn.id = id;
+  btn.setAttribute('aria-expanded',String(isOpen));
+  const arrow = element('span',isOpen ? '▾' : '▸');
+  arrow.setAttribute('aria-hidden','true');
+  btn.prepend(arrow);
+  return btn;
+}
+function buildEvidenceDrawer(id,title,facts,sources,verified = true,checked = '') {
+  const drawer = element('section','','event-drawer');
+  drawer.id = id;
+  drawer.setAttribute('aria-label',title + ' evidence');
+  const head = element('div','','panel-head');
+  const badge = element('span',verified === false ? 'Local / unverified note' : ('Verified source' + (checked ? ' · ' + checked : '')),'pill ' + (verified === false ? 'review' : 'verified'));
+  head.append(element('h3',title),badge);
+  drawer.append(head);
+  const grid = element('div','','evidence-grid');
+  for (const [label,val] of facts) {
+    if (!val) continue;
+    const card = element('div','','evidence-card');
+    card.append(element('span',label),element('strong',val));
+    grid.append(card);
+  }
+  if (grid.children.length) drawer.append(grid);
+  if (sources?.length) {
+    drawer.append(element('h4','Primary sources'),linkList(sources));
+  } else {
+    drawer.append(element('p','No external primary source URL recorded for this entry.'));
+  }
+  return drawer;
+}
+function injectDrawerRow(grid,toggleId,colSpan,drawer) {
+  const toggle = grid.querySelector('#' + CSS.escape(toggleId));
+  if (!toggle) return;
+  const drawerRow = element('tr','','event-expansion');
+  const cell = element('td');
+  cell.colSpan = colSpan;
+  cell.append(drawer);
+  drawerRow.append(cell);
+  toggle.setAttribute('aria-controls',drawer.id);
+  toggle.closest('tr')?.after(drawerRow);
+}
+let cardMode = true;
+function viewSwitch(onToggle) {
+  const wrap = element('div','','view-switch');
+  const cardsBtn = button('Cards',() => { if (!cardMode) { cardMode = true; onToggle(); } });
+  const tableBtn = button('Table',() => { if (cardMode) { cardMode = false; onToggle(); } });
+  cardsBtn.setAttribute('aria-pressed',String(cardMode));
+  tableBtn.setAttribute('aria-pressed',String(!cardMode));
+  wrap.append(cardsBtn,tableBtn);
+  return wrap;
+}
+function renderOppCards(entries,emptyText = 'Nothing matches these filters.') {
+  if (!entries.length) return element('p',emptyText);
+  const grid = element('div','','opp-grid');
+  for (const cardData of entries) {
+    const card = element('article','','opp-card');
+    const top = element('div','','opp-card-top');
+    const badges = element('div','','opp-card-badges');
+    for (const [label,cls] of cardData.badges ?? []) badges.append(element('span',label,'pill ' + (cls ?? '')));
+    top.append(badges);
+    if (cardData.pin) top.append(cardData.pin);
+    card.append(top);
+
+    const h = element('h3','','opp-card-title');
+    if (cardData.jump) h.append(link(cardData.title,cardData.jump));
+    else h.textContent = cardData.title;
+    card.append(h);
+
+    if (cardData.subtitle) card.append(element('p',cardData.subtitle,'opp-card-sub'));
+    if (cardData.reward) card.append(element('div',cardData.reward,'opp-card-reward'));
+    if (cardData.deadlineText) card.append(element('div',cardData.deadlineText,'opp-card-deadline'));
+
+    const foot = element('div','','opp-card-foot');
+    const leftActs = element('div','','row-actions');
+    if (cardData.statusControl) leftActs.append(cardData.statusControl);
+    if (cardData.onToggleDrawer) {
+      const evBtn = button(cardData.drawerOpen ? 'Evidence ▾' : 'Evidence ▸',cardData.onToggleDrawer);
+      evBtn.setAttribute('aria-expanded',String(Boolean(cardData.drawerOpen)));
+      leftActs.append(evBtn);
+    }
+    const rightActs = element('div','','row-actions');
+    if (cardData.mapBtn) rightActs.append(cardData.mapBtn);
+    if (cardData.primaryUrl) rightActs.append(link('Open ↗',cardData.primaryUrl));
+    if (cardData.removeBtn) rightActs.append(cardData.removeBtn);
+    foot.append(leftActs,rightActs);
+    card.append(foot);
+
+    if (cardData.drawerOpen && cardData.drawerNode) {
+      const wrap = element('div','','opp-card-drawer');
+      wrap.append(cardData.drawerNode);
+      card.append(wrap);
+    }
+    grid.append(card);
+  }
+  return grid;
 }
 function table(headers,rows,empty = 'No entries yet.') {
   const wrapper = element('div','','scroll');
@@ -641,7 +777,7 @@ function showOpen(openId,organizationId) {
       totalAll += totalCount;
       const visibleFeatured = featured.filter(org=>matchesQuery(query,[org.name,org.fullName,org.project,org.contributor,...(org.repositories??[]),program]));
       const visibleCurated = curated.filter(org=>matchesQuery(query,[org.name,...org.repositories,org.notes,org.profileLabel,program]));
-      const visibleRows = rows.filter(row=>matchesQuery(query,[program,...row.values]));
+      const visibleRows = rows.filter(row=>Array.isArray(row?.values) && matchesQuery(query,[program,...row.values]));
       const visibleCount = visibleFeatured.length + visibleCurated.length + visibleRows.length;
       totalVisible += visibleCount;
       const subtitle = query ? visibleCount + ' of ' + totalCount + ' matching' : totalCount + (totalCount === 1 ? ' entry' : ' entries');
@@ -785,6 +921,7 @@ function showTwitterLinkedin() {
   const count = element('span','','meta');
   filters.append(search,category,statusFilter,count);
   const body = element('div');
+  let selectedKey = null;
   function visible() {
     const query = search.value.toLowerCase().trim();
     return allRows.filter(row =>
@@ -796,15 +933,54 @@ function showTwitterLinkedin() {
   function renderRows() {
     const rows = visible();
     count.textContent = rows.length + ' of ' + allRows.length + ' items';
-    body.replaceChildren(table(['#','Program / item','Category','Status','Link','Notes'],rows.map(row => {
+    if (cardMode) {
+      body.replaceChildren(renderOppCards(rows.map(row => {
+        const drawerOpen = selectedKey === row.key;
+        const statusCell = statusSelect('Status for ' + row.title,Object.entries(statusLabels),row.effectiveStatus,value => {
+          row.effectiveStatus = value;
+          local.twitterLinkedinStatus[row.key] = value;
+        });
+        const removeBtn = row.custom ? removeButton('Remove ' + row.title,() => {
+          const idx = local.twitterLinkedin.findIndex((item,i) => socialKey(item,i) === row.key);
+          if (idx >= 0) local.twitterLinkedin.splice(idx,1);
+          delete local.twitterLinkedinStatus[row.key];
+          local.focusIds = local.focusIds.filter(id => id !== 'social:' + row.key);
+          render('twitter-linkedin');
+        }) : null;
+        const left = row.deadline ? formatCountdown(row.deadline) : '';
+        return {
+          title:row.title,
+          badges:[[row.category,''],[row.verified === false ? 'Local note' : 'Verified',row.verified === false ? 'review' : 'verified']],
+          subtitle:row.notes || '',
+          deadlineText:row.deadline ? displayDate(row.deadline) + (left ? ' · ' + left : '') : 'Rolling / check portal',
+          statusControl:statusCell,
+          primaryUrl:row.url || (row.sources?.[0]?.url ?? ''),
+          removeBtn,
+          drawerOpen,
+          onToggleDrawer:() => { selectedKey = drawerOpen ? null : row.key; renderRows(); },
+          drawerNode:drawerOpen ? buildEvidenceDrawer('social-detail-' + row.key,row.title,[['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes]],row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),row.verified !== false && !row.custom,row.checked) : null
+        };
+      }),'No items match these filters.'));
+      return;
+    }
+    const grid = table(['#','Program / item','Category','Evidence','Status','Link'],rows.map(row => {
+      const toggleId = 'social-toggle-' + row.key;
+      const titleBox = element('div');
+      titleBox.append(evidenceToggle(toggleId,row.title,selectedKey === row.key,() => {
+        selectedKey = selectedKey === row.key ? null : row.key;
+        renderRows();
+        document.getElementById(toggleId)?.focus({preventScroll:true});
+      }));
+      if (row.notes) titleBox.append(element('span',row.notes,'meta'));
+      const evPill = element('span',row.verified === false ? 'Local note' : 'Verified','pill ' + (row.verified === false ? 'review' : 'verified'));
       const statusCell = statusSelect('Status for ' + row.title,Object.entries(statusLabels),row.effectiveStatus,value => {
         row.effectiveStatus = value;
         local.twitterLinkedinStatus[row.key] = value;
       });
-      const notesCell = element('div','','row-actions');
-      notesCell.append(element('span',row.notes || '—'));
+      const linkBox = element('div','','row-actions');
+      linkBox.append(row.sources?.length ? linkList(row.sources.slice(0,2)) : row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : document.createTextNode('—'));
       if (row.custom) {
-        notesCell.append(removeButton('Remove ' + row.title,() => {
+        linkBox.append(removeButton('Remove ' + row.title,() => {
           const idx = local.twitterLinkedin.findIndex((item,i) => socialKey(item,i) === row.key);
           if (idx >= 0) local.twitterLinkedin.splice(idx,1);
           delete local.twitterLinkedinStatus[row.key];
@@ -812,25 +988,34 @@ function showTwitterLinkedin() {
           render('twitter-linkedin');
         }));
       }
-      return [
-        String(row.order),
-        row.title,
-        row.category,
-        statusCell,
-        row.links ? linkList(row.links) : row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
-        notesCell
-      ];
-    }),'No items match these filters.'));
+      return [String(row.order),titleBox,row.category,evPill,statusCell,linkBox];
+    }),'No items match these filters.');
+    if (selectedKey) {
+      const row = rows.find(r => r.key === selectedKey);
+      if (row) {
+        injectDrawerRow(grid,'social-toggle-' + selectedKey,6,buildEvidenceDrawer(
+          'social-detail-' + selectedKey,
+          row.title,
+          [['Category',row.category],['Timeline',row.deadline ? displayDate(row.deadline) : 'Rolling / check portal'],['Notes',row.notes]],
+          row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),
+          row.verified !== false && !row.custom,
+          row.checked
+        ));
+      }
+    }
+    body.replaceChildren(grid);
   }
   search.addEventListener('input',renderRows);
   category.addEventListener('change',renderRows);
   statusFilter.addEventListener('change',renderRows);
   renderRows();
+  const socialHeadActions = element('div','','panel-actions');
+  socialHeadActions.append(viewSwitch(() => render('twitter-linkedin')),button('Download CSV',() => csv('dayboard-twitter-linkedin-programs.csv',[
+    ['#','Program / item','Category','Status','Link','Notes'],
+    ...visible().map(row => [row.order,row.title,row.category,statusLabels[row.effectiveStatus] ?? 'Listed',row.url ?? '',row.notes ?? ''])
+  ])));
   panel.append(
-    sectionHead('Twitter / LinkedIn programs',button('Download CSV',() => csv('dayboard-twitter-linkedin-programs.csv',[
-      ['#','Program / item','Category','Status','Link','Notes'],
-      ...visible().map(row => [row.order,row.title,row.category,statusLabels[row.effectiveStatus] ?? 'Listed',row.url ?? '',row.notes ?? ''])
-    ]))),
+    sectionHead('Twitter / LinkedIn programs',socialHeadActions),
     element('p','Curated programs, hackathons, fellowships, and links from Twitter and LinkedIn. Update any item status or add extra entries below.'),
     filters,
     body
@@ -910,6 +1095,11 @@ function collectRadarItems(now = Date.now()) {
     const progress = local.hackathonProgress[row.id] ?? 'not-started';
     const done = progress === 'submitted' || progress === 'skipped' || row.status === 'closed';
     const ts = radarTimestamp(row.action);
+    const details = getEventDetails(row);
+    const sources = [
+      ...(row.source ? [{label:row.platform + ' listing',url:row.source}] : []),
+      ...(details.links ?? [])
+    ];
     items.push({
       uid:'hack:' + row.id,
       title:row.title,
@@ -919,6 +1109,8 @@ function collectRadarItems(now = Date.now()) {
       bucket:bucketFor(ts,done,row.status === 'review'),
       done,
       url:row.source || '',
+      sources,
+      verified:true,
       jump:'#hackathons/' + row.id,
       note:row.note || '',
       progressValue:progress,
@@ -928,7 +1120,7 @@ function collectRadarItems(now = Date.now()) {
   }
   const socialRows = [
     ...twitterLinkedinPrograms.map(item => ({...item,key:'builtin-' + item.order})),
-    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:item.id ?? ('custom-' + idx)}))
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:item.id ?? ('custom-' + idx),custom:true}))
   ];
   for (const row of socialRows) {
     const status = local.twitterLinkedinStatus[row.key] ?? row.status ?? 'listed';
@@ -942,7 +1134,10 @@ function collectRadarItems(now = Date.now()) {
       ts,
       bucket:bucketFor(ts,done,status === 'review'),
       done,
-      url:row.url || (row.links?.[0]?.url ?? ''),
+      url:row.url || (row.sources?.[0]?.url ?? ''),
+      sources:row.sources ?? (row.url ? [{label:row.urlLabel ?? linkLabel(row.url),url:row.url}] : []),
+      verified:row.verified !== false && !row.custom,
+      checked:row.checked || '',
       jump:'#twitter-linkedin',
       note:row.notes || '',
       progressValue:status,
@@ -962,6 +1157,8 @@ function collectRadarItems(now = Date.now()) {
       bucket:bucketFor(ts,done,false),
       done,
       url:'',
+      sources:[],
+      verified:false,
       jump:'#study',
       note:row.notes || '',
       progressValue:done ? 'done' : 'open',
@@ -983,11 +1180,38 @@ function collectRadarItems(now = Date.now()) {
       bucket:bucketFor(ts,done,false),
       done,
       url:row.url || '',
+      sources:row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),
+      verified:!row.custom,
+      checked:row.checked || '',
       jump:'#niche-pro',
       note:row.funding + ' — ' + row.strategy,
       progressValue:status,
       progressOptions:[['researching','Researching'],['building','Building PoW'],['outreach','Reaching out'],['applied','Applied'],['awarded','Awarded']],
       onProgress:val => { local.nicheStatus[row.id] = val; }
+    });
+  }
+  const trackNameById = new Map(atlasTracks.map(t => [t.id,t.name]));
+  for (const row of [...atlasOpportunities,...local.atlasCustom]) {
+    const status = local.atlasStatus[row.id] ?? 'discovering';
+    const done = status === 'won';
+    const ts = radarTimestamp(row.deadline);
+    items.push({
+      uid:'atlas:' + row.id,
+      title:row.title,
+      source:'Atlas · ' + (trackNameById.get(row.track) ?? row.track),
+      deadline:row.deadline || '',
+      ts,
+      bucket:bucketFor(ts,done,false),
+      done,
+      url:row.url || '',
+      sources:row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),
+      verified:!row.custom,
+      checked:row.checked || '',
+      jump:'#atlas/' + row.track,
+      note:row.reward + ' — ' + row.playbook,
+      progressValue:status,
+      progressOptions:[['discovering','Discovering'],['shortlisted','Shortlisted'],['preparing','Preparing'],['applied','Applied'],['won','Won']],
+      onProgress:val => { local.atlasStatus[row.id] = val; }
     });
   }
   const bucketRank = {urgent:0,soon:1,upcoming:2,verify:3,rolling:4,closed:5,done:6};
@@ -1064,7 +1288,8 @@ function showRadar() {
   quickForm.addEventListener('submit',event => {
     event.preventDefault();
     const parts = quickInput.value.split('|').map(v => v.trim());
-    const [title = '',date = '',url = '',notes = ''] = parts;
+    let [title = '',date = '',url = '',notes = ''] = parts;
+    if (/^https?:\/\//.test(date) && !url) { url = date; date = ''; }
     const validDate = !date || (/^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date);
     if (!title || parts.length > 4 || !validDate || (url && !/^https?:\/\//.test(url))) {
       quickAlert.textContent = 'Format: Title | YYYY-MM-DD | https://link | Notes (date and link optional).';
@@ -1097,10 +1322,44 @@ function showRadar() {
       return modeOk && [item.title,item.source,item.note,bucketLabel[item.bucket]].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }
+  let selectedRadarUid = null;
   function renderRows() {
     for (const chip of chipBar.children) chip.setAttribute('aria-pressed',String(chip.dataset.mode === mode));
     const rows = visible();
     countLabel.textContent = rows.length + ' of ' + items.length + ' tracked';
+    if (cardMode) {
+      body.replaceChildren(renderOppCards(rows.map(item => {
+        const pinned = local.focusIds.includes(item.uid);
+        const pin = button(pinned ? '★' : '☆',() => {
+          local.focusIds = pinned ? local.focusIds.filter(id => id !== item.uid) : [...local.focusIds,item.uid];
+          store();
+          render('radar');
+        });
+        pin.className = 'pin-btn';
+        pin.setAttribute('aria-pressed',String(pinned));
+        pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + item.title + ' to Focus today');
+        const left = item.deadline && !item.done ? formatCountdown(item.deadline) : '';
+        const drawerOpen = selectedRadarUid === item.uid;
+        return {
+          title:item.title,
+          jump:item.jump,
+          badges:[[bucketLabel[item.bucket],bucketClass[item.bucket]],[item.source.split(' · ')[0],'']],
+          pin,
+          subtitle:item.source,
+          reward:item.note || '',
+          deadlineText:item.deadline ? displayDate(item.deadline) + (left ? ' · ' + left : '') : 'Rolling / open',
+          statusControl:statusSelect('Status for ' + item.title,item.progressOptions,item.progressValue,val => {
+            item.onProgress(val);
+            render('radar');
+          }),
+          primaryUrl:item.url || '',
+          drawerOpen,
+          onToggleDrawer:() => { selectedRadarUid = drawerOpen ? null : item.uid; renderRows(); },
+          drawerNode:drawerOpen ? buildEvidenceDrawer('radar-ev-' + item.uid,item.title,[['Source',item.source],['Deadline',item.deadline ? displayDate(item.deadline) : 'Rolling'],['Notes',item.note]],item.sources ?? (item.url ? [{label:linkLabel(item.url),url:item.url}] : []),item.verified,item.checked) : null
+        };
+      }),'Nothing matches this filter. Switch chips above to view all items.'));
+      return;
+    }
     body.replaceChildren(table(['★','Urgency','Item','Deadline','Status','Action'],rows.map(item => {
       const pinned = local.focusIds.includes(item.uid);
       const pin = button(pinned ? '★' : '☆',() => {
@@ -1148,13 +1407,15 @@ function showRadar() {
     chipBar.append(chip);
   }
   search.addEventListener('input',renderRows);
+  const headActions = element('div','','panel-actions');
+  headActions.append(viewSwitch(() => render('radar')),button('Download CSV',() => csv('dayboard-catchup-radar.csv',[
+    ['Focus','Urgency','Item','Source','Deadline','Status','Link','Notes'],
+    ...visible().map(item => [local.focusIds.includes(item.uid) ? 'Yes' : 'No',bucketLabel[item.bucket],item.title,item.source,item.deadline ? displayDate(item.deadline) : 'Rolling',item.progressValue,item.url || item.jump,item.note])
+  ])));
   renderRows();
   panel.append(
-    sectionHead('Catch-up radar',button('Download CSV',() => csv('dayboard-catchup-radar.csv',[
-      ['Focus','Urgency','Item','Source','Deadline','Status','Link','Notes'],
-      ...visible().map(item => [local.focusIds.includes(item.uid) ? 'Yes' : 'No',bucketLabel[item.bucket],item.title,item.source,item.deadline ? displayDate(item.deadline) : 'Rolling',item.progressValue,item.url || item.jump,item.note])
-    ]))),
-    element('p','One screen to catch up on everything by deadline. Star (★) items for Focus today, filter by urgency, update status inline, or open official links directly.'),
+    sectionHead('Catch-up radar',headActions),
+    element('p','One screen to catch up on everything by deadline. Star (★) items for Focus today, inspect primary sources inline, or switch between Cards and Table.'),
     stats,
     progressWrap,
     quickForm,
@@ -1194,6 +1455,7 @@ function showNichePro() {
   const count = element('span','','meta');
   filters.append(search,domainFilter,pipeFilter,count);
   const body = element('div');
+  let selectedId = null;
   const visible = () => {
     const query = search.value.trim().toLowerCase();
     return allRows.filter(row =>
@@ -1205,7 +1467,46 @@ function showNichePro() {
   const renderRows = () => {
     const rows = visible();
     count.textContent = rows.length + ' of ' + allRows.length + ' programs';
-    body.replaceChildren(table(['★','Program','Domain','Funding & deadline','Entry strategy','Pipeline','Link'],rows.map(row => {
+    if (cardMode) {
+      body.replaceChildren(renderOppCards(rows.map(row => {
+        const uid = 'niche:' + row.id;
+        const pinned = local.focusIds.includes(uid);
+        const pin = button(pinned ? '★' : '☆',() => {
+          local.focusIds = pinned ? local.focusIds.filter(id => id !== uid) : [...local.focusIds,uid];
+          store();
+          renderRows();
+        });
+        pin.className = 'pin-btn';
+        pin.setAttribute('aria-pressed',String(pinned));
+        pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
+        const drawerOpen = selectedId === row.id;
+        const left = row.deadline ? formatCountdown(row.deadline) : '';
+        return {
+          title:row.title,
+          badges:[[row.domain,''],[row.custom ? 'Local entry' : 'Verified',row.custom ? 'review' : 'verified']],
+          pin,
+          subtitle:row.strategy,
+          reward:row.funding,
+          deadlineText:row.deadline ? 'Deadline: ' + displayDate(row.deadline) + (left ? ' · ' + left : '') : 'Rolling / cycle-based',
+          statusControl:statusSelect('Pipeline stage for ' + row.title,Object.entries(statusLabels),row.pipeline,val => {
+            row.pipeline = val;
+            local.nicheStatus[row.id] = val;
+          }),
+          primaryUrl:row.url || '',
+          removeBtn:row.custom ? removeButton('Remove ' + row.title,() => {
+            local.nichePro = local.nichePro.filter(item => item.id !== row.id);
+            delete local.nicheStatus[row.id];
+            local.focusIds = local.focusIds.filter(id => id !== uid);
+            render('niche-pro');
+          }) : null,
+          drawerOpen,
+          onToggleDrawer:() => { selectedId = drawerOpen ? null : row.id; renderRows(); },
+          drawerNode:drawerOpen ? buildEvidenceDrawer('niche-detail-' + row.id,row.title,[['Domain',row.domain],['Funding / Terms',row.funding],['Deadline',row.deadline ? displayDate(row.deadline) : 'Rolling / cycle-based'],['Entry strategy',row.strategy]],row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),!row.custom,row.checked) : null
+        };
+      }),'No niche programs match these filters.'));
+      return;
+    }
+    const grid = table(['★','Program','Domain','Funding & deadline','Entry strategy','Pipeline','Source'],rows.map(row => {
       const uid = 'niche:' + row.id;
       const pinned = local.focusIds.includes(uid);
       const pin = button(pinned ? '★' : '☆',() => {
@@ -1216,6 +1517,14 @@ function showNichePro() {
       pin.className = 'pin-btn';
       pin.setAttribute('aria-pressed',String(pinned));
       pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
+      const toggleId = 'niche-toggle-' + row.id;
+      const titleBox = element('div');
+      titleBox.append(evidenceToggle(toggleId,row.title,selectedId === row.id,() => {
+        selectedId = selectedId === row.id ? null : row.id;
+        renderRows();
+        document.getElementById(toggleId)?.focus({preventScroll:true});
+      }));
+      titleBox.append(element('span',row.custom ? 'Local entry' : 'Verified · ' + (row.checked ?? '2026-12-09'),'meta'));
       const fundingBox = element('div',row.funding);
       if (row.deadline) {
         const left = formatCountdown(row.deadline);
@@ -1235,8 +1544,22 @@ function showNichePro() {
           render('niche-pro');
         }));
       }
-      return [pin,row.title,row.domain,fundingBox,row.strategy,pipeSelect,actionBox];
-    }),'No niche programs match these filters.'));
+      return [pin,titleBox,row.domain,fundingBox,row.strategy,pipeSelect,actionBox];
+    }),'No niche programs match these filters.');
+    if (selectedId) {
+      const row = rows.find(r => r.id === selectedId);
+      if (row) {
+        injectDrawerRow(grid,'niche-toggle-' + selectedId,7,buildEvidenceDrawer(
+          'niche-detail-' + selectedId,
+          row.title,
+          [['Domain',row.domain],['Funding / Terms',row.funding],['Deadline',row.deadline ? displayDate(row.deadline) : 'Rolling / cycle-based'],['Entry strategy',row.strategy]],
+          row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),
+          !row.custom,
+          row.checked
+        ));
+      }
+    }
+    body.replaceChildren(grid);
   };
   search.addEventListener('input',renderRows);
   domainFilter.addEventListener('change',renderRows);
@@ -1273,11 +1596,13 @@ function showNichePro() {
   }));
   checklistBox.append(checkActions,checkListEl);
 
+  const nicheHeadActions = element('div','','panel-actions');
+  nicheHeadActions.append(viewSwitch(() => render('niche-pro')),button('Download CSV',() => csv('dayboard-niche-pro-programs.csv',[
+    ['Focus','Program','Domain','Funding','Deadline','Entry strategy','Pipeline','Link'],
+    ...visible().map(row => [local.focusIds.includes('niche:' + row.id) ? 'Yes' : 'No',row.title,row.domain,row.funding,row.deadline || 'Rolling',row.strategy,statusLabels[row.pipeline],row.url || ''])
+  ])));
   panel.append(
-    sectionHead('Niche & pro programs',button('Download CSV',() => csv('dayboard-niche-pro-programs.csv',[
-      ['Focus','Program','Domain','Funding','Deadline','Entry strategy','Pipeline','Link'],
-      ...visible().map(row => [local.focusIds.includes('niche:' + row.id) ? 'Yes' : 'No',row.title,row.domain,row.funding,row.deadline || 'Rolling',row.strategy,statusLabels[row.pipeline],row.url || ''])
-    ]))),
+    sectionHead('Niche & pro programs',nicheHeadActions),
     element('p','High-signal fellowships, R&D grants, security rewards, and protocol ecosystems researched from the web — paired with concrete entry strategies and pipeline tracking.'),
     checklistBox,
     filters,
@@ -1303,7 +1628,379 @@ function showNichePro() {
     }));
   },() => render('niche-pro'));
 }
-const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin,'niche-pro':showNichePro};
+function showAtlas(initialTrack) {
+  const panel = $('content');
+  if (message) panel.append(element('p',message,'form-alert'));
+  const stageLabels = {discovering:'Discovering',shortlisted:'Shortlisted',preparing:'Preparing',applied:'Applied',won:'Won'};
+  const trackById = new Map(atlasTracks.map(t => [t.id,t]));
+  const allRows = [...atlasOpportunities,...local.atlasCustom].map(row => ({
+    ...row,
+    stage:local.atlasStatus[row.id] ?? 'discovering'
+  }));
+  let selectedTrack = trackById.has(initialTrack) ? initialTrack : 'all';
+  let activePreset = 'all';
+
+  const trackGrid = element('div','','atlas-tracks');
+  const allCard = button('',() => {
+    selectedTrack = 'all';
+    history.replaceState(null,'','#atlas');
+    renderRows();
+  });
+  allCard.className = 'atlas-track-card';
+  allCard.dataset.track = 'all';
+  allCard.append(element('strong','All ' + atlasTracks.length + ' tracks (' + allRows.length + ')'),element('span','Research labs, kernel/compilers, quant, CTFs, security audits, CFPs, travel grants, micro-grants, GovTech, silicon, cloud & DevRel'));
+  trackGrid.append(allCard);
+  for (const track of atlasTracks) {
+    const total = allRows.filter(r => r.track === track.id).length;
+    const card = button('',() => {
+      selectedTrack = track.id;
+      history.replaceState(null,'','#atlas/' + track.id);
+      renderRows();
+    });
+    card.className = 'atlas-track-card';
+    card.dataset.track = track.id;
+    card.append(element('strong',track.name + ' (' + total + ')'),element('span',track.summary));
+    trackGrid.append(card);
+  }
+
+  const presetDefs = [
+    ['all','All items'],
+    ['deadlines','Fixed deadlines'],
+    ['paid','Stipends, cash & credits'],
+    ['students','Student-eligible'],
+    ['india','India-eligible'],
+    ['active','Shortlisted / Active']
+  ];
+  const presetBar = element('div','','preset-bar');
+  const filters = element('div','','toolbar');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Find research, quant, kernel, CTF, CFP, grant, or credits…';
+  search.setAttribute('aria-label','Find an opportunity in Opportunity Atlas');
+  const eligOptions = ['all',...new Set(allRows.flatMap(r => r.eligibility ?? []))];
+  const eligFilter = document.createElement('select');
+  eligFilter.setAttribute('aria-label','Filter by eligibility');
+  for (const val of eligOptions) {
+    const opt = element('option',val === 'all' ? 'All eligibility' : val);
+    opt.value = val;
+    eligFilter.append(opt);
+  }
+  eligFilter.value = 'all';
+  const benefitOptions = ['all',...new Set(allRows.map(r => r.benefitType).filter(Boolean))];
+  const benefitFilter = document.createElement('select');
+  benefitFilter.setAttribute('aria-label','Filter by benefit type');
+  for (const val of benefitOptions) {
+    const opt = element('option',val === 'all' ? 'All benefits' : val);
+    opt.value = val;
+    benefitFilter.append(opt);
+  }
+  benefitFilter.value = 'all';
+  const stageFilter = document.createElement('select');
+  stageFilter.setAttribute('aria-label','Filter by stage');
+  for (const [val,label] of [['all','All stages'],...Object.entries(stageLabels)]) {
+    const opt = element('option',label);
+    opt.value = val;
+    stageFilter.append(opt);
+  }
+  stageFilter.value = 'all';
+  const count = element('span','','meta');
+  filters.append(search,eligFilter,benefitFilter,stageFilter,count);
+  const body = element('div');
+  let selectedAtlasId = null;
+
+  const matchesPreset = row => {
+    if (activePreset === 'deadlines') return Boolean(row.deadline);
+    if (activePreset === 'paid') return /Stipend|Cash|Micro-Grant|Compute|Grant|Prize/i.test(row.benefitType) || /\$|€|₹|CHF|JPY|credits/i.test(row.reward);
+    if (activePreset === 'students') return (row.eligibility ?? []).includes('Students');
+    if (activePreset === 'india') return (row.eligibility ?? []).includes('India-eligible');
+    if (activePreset === 'active') return row.stage !== 'discovering';
+    return true;
+  };
+  const visible = () => {
+    const q = search.value.trim().toLowerCase();
+    const list = allRows.filter(row =>
+      (selectedTrack === 'all' || row.track === selectedTrack) &&
+      matchesPreset(row) &&
+      (eligFilter.value === 'all' || (row.eligibility ?? []).includes(eligFilter.value)) &&
+      (benefitFilter.value === 'all' || row.benefitType === benefitFilter.value) &&
+      (stageFilter.value === 'all' || row.stage === stageFilter.value) &&
+      [row.title,trackById.get(row.track)?.name,row.benefitType,row.reward,row.cadence,row.playbook,...(row.eligibility ?? []),stageLabels[row.stage]].filter(Boolean).join(' ').toLowerCase().includes(q)
+    );
+    if (activePreset === 'deadlines') list.sort((a,b) => String(a.deadline).localeCompare(String(b.deadline)));
+    return list;
+  };
+
+  for (const [key,label] of presetDefs) {
+    const pill = button(label,() => { activePreset = key; renderRows(); });
+    pill.className = 'preset-pill';
+    pill.dataset.preset = key;
+    presetBar.append(pill);
+  }
+
+  const renderRows = () => {
+    for (const card of trackGrid.children) card.setAttribute('aria-pressed',String(card.dataset.track === selectedTrack));
+    for (const pill of presetBar.children) pill.setAttribute('aria-pressed',String(pill.dataset.preset === activePreset));
+    const rows = visible();
+    count.textContent = rows.length + ' of ' + allRows.length + ' opportunities';
+    if (cardMode) {
+      body.replaceChildren(renderOppCards(rows.map(row => {
+        const uid = 'atlas:' + row.id;
+        const pinned = local.focusIds.includes(uid);
+        const pin = button(pinned ? '★' : '☆',() => {
+          local.focusIds = pinned ? local.focusIds.filter(id => id !== uid) : [...local.focusIds,uid];
+          store();
+          renderRows();
+        });
+        pin.className = 'pin-btn';
+        pin.setAttribute('aria-pressed',String(pinned));
+        pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
+        const mapped = mapTaskExists(uid);
+        const mapBtn = button(mapped ? '✓ Mapped' : '◈ + Map',() => {
+          if (mapped) { location.hash = '#map'; return; }
+          pushItemToMap({
+            sourceId:uid,
+            title:row.title,
+            parentId:row.custom ? 'atlas-track-' + row.track : 'atlas-' + row.id,
+            due:row.deadline || '',
+            note:(row.reward ? row.reward + ' — ' : '') + (row.playbook || '')
+          });
+          renderRows();
+        });
+        mapBtn.className = 'map-push-btn';
+        if (mapped) mapBtn.dataset.mapped = 'true';
+        const drawerOpen = selectedAtlasId === row.id;
+        const timeMeta = row.deadline ? 'Target: ' + displayDate(row.deadline) + (formatCountdown(row.deadline) ? ' · ' + formatCountdown(row.deadline) : '') : row.cadence;
+        return {
+          title:row.title,
+          badges:[[trackById.get(row.track)?.name ?? row.track,''],[row.custom ? 'Local entry' : 'Verified',row.custom ? 'review' : 'verified']],
+          pin,
+          mapBtn,
+          subtitle:row.playbook,
+          reward:row.reward,
+          deadlineText:row.benefitType + ' · ' + timeMeta,
+          statusControl:statusSelect('Stage for ' + row.title,Object.entries(stageLabels),row.stage,val => {
+            row.stage = val;
+            local.atlasStatus[row.id] = val;
+          }),
+          primaryUrl:row.url || '',
+          removeBtn:row.custom ? removeButton('Remove ' + row.title,() => {
+            local.atlasCustom = local.atlasCustom.filter(item => item.id !== row.id);
+            delete local.atlasStatus[row.id];
+            local.focusIds = local.focusIds.filter(id => id !== uid);
+            render('atlas',selectedTrack === 'all' ? '' : selectedTrack);
+          }) : null,
+          drawerOpen,
+          onToggleDrawer:() => { selectedAtlasId = drawerOpen ? null : row.id; renderRows(); },
+          drawerNode:drawerOpen ? buildEvidenceDrawer('atlas-detail-' + row.id,row.title,[['Track',trackById.get(row.track)?.name ?? row.track],['Benefit',row.reward],['Schedule / Cadence',row.deadline ? displayDate(row.deadline) : row.cadence],['Eligibility',(row.eligibility ?? []).join(' · ')],['Action playbook',row.playbook]],row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),!row.custom,row.checked) : null
+        };
+      }),'No opportunities match these filters.'));
+      return;
+    }
+    const grid = table(['★','Opportunity','Track','Benefit & timeline','Next action','Stage','Source'],rows.map(row => {
+      const uid = 'atlas:' + row.id;
+      const pinned = local.focusIds.includes(uid);
+      const pin = button(pinned ? '★' : '☆',() => {
+        local.focusIds = pinned ? local.focusIds.filter(id => id !== uid) : [...local.focusIds,uid];
+        store();
+        renderRows();
+      });
+      pin.className = 'pin-btn';
+      pin.setAttribute('aria-pressed',String(pinned));
+      pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
+
+      const toggleId = 'atlas-toggle-' + row.id;
+      const titleBox = element('div');
+      titleBox.append(evidenceToggle(toggleId,row.title,selectedAtlasId === row.id,() => {
+        selectedAtlasId = selectedAtlasId === row.id ? null : row.id;
+        renderRows();
+        document.getElementById(toggleId)?.focus({preventScroll:true});
+      }));
+      titleBox.append(element('span',(row.eligibility ?? []).join(' · '),'meta'));
+
+      const benefitBox = element('div',row.reward);
+      const timeMeta = row.deadline ? 'Target: ' + displayDate(row.deadline) + (formatCountdown(row.deadline) ? ' · ' + formatCountdown(row.deadline) : '') : row.cadence;
+      benefitBox.append(element('span',row.benefitType + ' · ' + timeMeta,'meta'));
+
+      const stageControl = statusSelect('Stage for ' + row.title,Object.entries(stageLabels),row.stage,val => {
+        row.stage = val;
+        local.atlasStatus[row.id] = val;
+      });
+
+      const actionBox = element('div','','row-actions');
+      actionBox.append(row.url ? link(linkLabel(row.url),row.url) : document.createTextNode('—'));
+      if (row.custom) {
+        actionBox.append(removeButton('Remove ' + row.title,() => {
+          local.atlasCustom = local.atlasCustom.filter(item => item.id !== row.id);
+          delete local.atlasStatus[row.id];
+          local.focusIds = local.focusIds.filter(id => id !== uid);
+          render('atlas',selectedTrack === 'all' ? '' : selectedTrack);
+        }));
+      }
+      return [pin,titleBox,trackById.get(row.track)?.name ?? row.track,benefitBox,row.playbook,stageControl,actionBox];
+    }),'No opportunities match these filters.');
+    if (selectedAtlasId) {
+      const row = rows.find(r => r.id === selectedAtlasId);
+      if (row) {
+        injectDrawerRow(grid,'atlas-toggle-' + selectedAtlasId,7,buildEvidenceDrawer(
+          'atlas-detail-' + selectedAtlasId,
+          row.title,
+          [['Track',trackById.get(row.track)?.name ?? row.track],['Benefit',row.reward],['Schedule / Cadence',row.deadline ? displayDate(row.deadline) : row.cadence],['Eligibility',(row.eligibility ?? []).join(' · ')],['Action playbook',row.playbook]],
+          row.sources ?? (row.url ? [{label:linkLabel(row.url),url:row.url}] : []),
+          !row.custom,
+          row.checked
+        ));
+      }
+    }
+    body.replaceChildren(grid);
+  };
+
+  search.addEventListener('input',renderRows);
+  eligFilter.addEventListener('change',renderRows);
+  benefitFilter.addEventListener('change',renderRows);
+  stageFilter.addEventListener('change',renderRows);
+  renderRows();
+
+  const atlasHeadActions = element('div','','panel-actions');
+  atlasHeadActions.append(viewSwitch(() => render('atlas',selectedTrack === 'all' ? '' : selectedTrack)),button('Download CSV',() => csv('dayboard-opportunity-atlas.csv',[
+    ['Focus','Opportunity','Track','Benefit type','Reward','Timeline','Eligibility','Next action','Stage','Link'],
+    ...visible().map(row => [local.focusIds.includes('atlas:' + row.id) ? 'Yes' : 'No',row.title,trackById.get(row.track)?.name ?? row.track,row.benefitType,row.reward,row.deadline || row.cadence,row.eligibility.join(' | '),row.playbook,stageLabels[row.stage],row.url || ''])
+  ])));
+  panel.append(
+    sectionHead('Opportunity atlas',atlasHeadActions),
+    element('p',atlasTracks.length + ' verified opportunity tracks beyond hackathons & standard FOSS: research labs, kernels/compilers, quant finance, CTFs, security audits, CFPs, travel scholarships, micro-grants, GovTech/seed schemes, silicon/space, GPU/cloud credits & DevRel.'),
+    trackGrid,
+    presetBar,
+    filters,
+    body
+  );
+  addForm(panel,'Add opportunity to Atlas','Title | Track ID (' + atlasTracks.map(t => t.id).join(', ') + ') | Reward | YYYY-MM-DD or Cadence | https://... | Next action',lines => {
+    const parsed = lines.map(line => line.split('|').map(v => v.trim()));
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 6 || (parts[1] && !trackById.has(parts[1])) || (parts[4] && !/^https?:\/\//.test(parts[4])))) {
+      return 'Use: Title | track-id | Reward | YYYY-MM-DD or Cadence | https://link | Next action.';
+    }
+    local.atlasCustom.push(...parsed.map(([title,track = 'research-labs',reward = 'Opportunity',cadenceOrDate = 'Rolling',url = '',playbook = '']) => {
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(cadenceOrDate);
+      return {
+        id:'atlas-custom-' + crypto.randomUUID(),
+        track:trackById.has(track) ? track : 'research-labs',
+        title,
+        benefitType:'Custom',
+        reward:reward || 'Opportunity',
+        cadence:isDate ? 'Fixed deadline' : (cadenceOrDate || 'Rolling'),
+        ...(isDate ? {deadline:cadenceOrDate} : {}),
+        eligibility:['India-eligible','Global Remote'],
+        playbook:playbook || 'Review eligibility and prepare application materials.',
+        url,
+        custom:true
+      };
+    }));
+  },() => render('atlas',selectedTrack === 'all' ? '' : selectedTrack));
+}
+function showMap() {
+  const panel = $('content');
+  const openCaptureBtn = button('＋ Capture text',() => {},'primary');
+  openCaptureBtn.id = 'open-capture';
+  panel.append(
+    sectionHead('Interactive node map',openCaptureBtn),
+    element('p','Click any node to inspect verified primary sources, edit tasks, or capture nested branches and dependencies — all inside this single page.')
+  );
+  const shell = element('div','','embedded-map-shell');
+  const top = element('div','','embedded-map-top');
+  const searchWrap = element('label','','search');
+  const searchIcon = element('span','⌕');
+  searchIcon.setAttribute('aria-hidden','true');
+  const searchInput = element('input');
+  searchInput.id = 'search';
+  searchInput.type = 'search';
+  searchInput.placeholder = 'Find any node…';
+  searchInput.setAttribute('aria-label','Find any node');
+  searchWrap.append(searchIcon,searchInput);
+  top.append(searchWrap);
+
+  const workspace = element('div','','workspace');
+  const outlineBox = element('aside','','map-box outline');
+  const outlineHead = element('div','','map-box-head');
+  const collapseBtn = button('Collapse all',() => {},'quiet');
+  collapseBtn.id = 'collapse';
+  outlineHead.append(element('h3','Outline'),collapseBtn);
+  const tree = element('div');
+  tree.id = 'tree';
+  outlineBox.append(outlineHead,tree);
+
+  const mapBox = element('section','','map-box');
+  const mapHead = element('div','','map-box-head');
+  const focusBtn = button('Focus branch',() => {},'quiet');
+  focusBtn.id = 'focus';
+  focusBtn.setAttribute('aria-pressed','false');
+  mapHead.append(element('h3','Graph'),focusBtn);
+  const viewport = element('div');
+  viewport.id = 'viewport';
+  viewport.tabIndex = 0;
+  viewport.setAttribute('aria-label','Interactive node map');
+  const wires = document.createElement('canvas');
+  wires.id = 'wires';
+  wires.setAttribute('aria-hidden','true');
+  const nodes = element('div');
+  nodes.id = 'nodes';
+  viewport.append(wires,nodes);
+  const mapFoot = element('div','','map-footer');
+  const legend = element('div','','legend');
+  const l1 = element('span'); l1.append(element('i'),document.createTextNode(' Parent'));
+  const l2 = element('span'); l2.append(element('i','','dash'),document.createTextNode(' Relation'));
+  legend.append(l1,l2);
+  const zoomBox = element('div','','zoom');
+  const outBtn = button('−',() => {},'quiet'); outBtn.id = 'out'; outBtn.setAttribute('aria-label','Zoom out');
+  const fitBtn = button('Fit',() => {},'quiet'); fitBtn.id = 'fit'; fitBtn.setAttribute('aria-label','Fit map');
+  const inBtn = button('+',() => {},'quiet'); inBtn.id = 'in'; inBtn.setAttribute('aria-label','Zoom in');
+  zoomBox.append(outBtn,fitBtn,inBtn);
+  mapFoot.append(legend,zoomBox);
+  mapBox.append(mapHead,viewport,mapFoot);
+
+  const detailBox = element('aside','','map-box detail');
+  const detailHead = element('div','','map-box-head');
+  detailHead.append(element('h3','Node details & evidence'));
+  const inspector = element('div');
+  inspector.id = 'inspector';
+  detailBox.append(detailHead,inspector);
+
+  workspace.append(outlineBox,mapBox,detailBox);
+
+  const foot = element('div','','map-foot');
+  const storageSpan = element('span','Changes stay in this browser.');
+  storageSpan.id = 'storage';
+  foot.append(storageSpan);
+  const msg = element('div','','message');
+  msg.id = 'message';
+  msg.setAttribute('role','status');
+
+  const capDialog = element('dialog');
+  capDialog.id = 'capture';
+  const capForm = element('form');
+  capForm.id = 'capture-form';
+  const capHead = element('div','','panel-head');
+  const closeCap = button('×',() => {},'quiet'); closeCap.id = 'close-capture'; closeCap.setAttribute('aria-label','Close capture');
+  capHead.append(element('h2','Capture plain text'),closeCap);
+  const capLabel = element('label','Tasks');
+  const capText = document.createElement('textarea');
+  capText.id = 'capture-text';
+  capText.rows = 6;
+  capText.maxLength = 12000;
+  capText.required = true;
+  capText.placeholder = 'Read the hackathon rules\n  Check team eligibility\nReview a GSoC organization';
+  capLabel.append(capText);
+  const capRoute = element('p','','route'); capRoute.id = 'route';
+  const capErr = element('span','','form-alert'); capErr.id = 'capture-error';
+  const capSubmit = element('button','Add to map','primary'); capSubmit.type = 'submit';
+  const capFoot = element('div','','form-footer');
+  capFoot.append(capErr,capSubmit);
+  capForm.append(capHead,element('p','Type one task per line. Dayboard routes tasks automatically and preserves links.'),capLabel,capRoute,capFoot);
+  capDialog.append(capForm);
+
+  shell.append(top,workspace,foot,msg,capDialog);
+  panel.append(shell);
+  mountMap(panel,{onOpenSection: href => { location.hash = href.replace(/^\.\//,''); }});
+}
+const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin,'niche-pro':showNichePro,'atlas':showAtlas,'map':showMap};
 function render(section,openId,organizationId) {
   active = Object.hasOwn(views,section) ? section : 'radar';
   $('content').replaceChildren();
@@ -1345,6 +2042,8 @@ function updateOverview() {
   const actionableUpcoming = radarItems.filter(item => !item.done && Number.isFinite(item.ts) && item.ts >= now).length;
   const totalNiche = nicheProPrograms.length + local.nichePro.length;
   const activeNiche = [...nicheProPrograms,...local.nichePro].filter(row => (local.nicheStatus[row.id] ?? 'researching') !== 'researching').length;
+  const totalAtlas = atlasOpportunities.length + local.atlasCustom.length;
+  const activeAtlas = [...atlasOpportunities,...local.atlasCustom].filter(row => (local.atlasStatus[row.id] ?? 'discovering') !== 'discovering').length;
   const captions = {
     'radar':urgentCount + ' urgent · ' + (focusCount ? focusCount + ' focus ★' : actionableUpcoming + ' upcoming'),
     'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
@@ -1352,11 +2051,27 @@ function updateOverview() {
     'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),
     'study':openStudy + ' open · ' + local.study.length + ' tasks',
     'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : ''),
-    'niche-pro':totalNiche + ' programs' + (activeNiche ? ' · ' + activeNiche + ' active' : '')
+    'niche-pro':totalNiche + ' programs' + (activeNiche ? ' · ' + activeNiche + ' active' : ''),
+    'atlas':totalAtlas + ' across ' + atlasTracks.length + ' tracks' + (activeAtlas ? ' · ' + activeAtlas + ' active' : ''),
+    'map':'Interactive graph'
   };
   for (const tile of $('topics').querySelectorAll('.topic')) {
     const caption = tile.querySelector('small');
     if (caption && captions[tile.dataset.section]) caption.textContent = captions[tile.dataset.section];
+  }
+  const heroMetrics = $('hero-metrics');
+  if (heroMetrics) {
+    const verifiedCount = radarItems.filter(item => item.verified).length;
+    heroMetrics.replaceChildren(...[
+      [String(radarItems.length),'Tracked items'],
+      [String(atlasTracks.length) + ' · ' + totalAtlas,'Atlas tracks / ops'],
+      [String(verifiedCount),'Verified sources'],
+      [String(actionableUpcoming),'Open deadlines']
+    ].map(([num,label]) => {
+      const box = element('div','','hero-metric');
+      box.append(element('strong',num),element('span',label));
+      return box;
+    }));
   }
 }
 function route() {
@@ -1379,7 +2094,7 @@ window.addEventListener('storage',event => {
 setInterval(() => {
   if (!document.hidden) updateOverview();
 },30000);
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],atlasTracks,atlasOpportunities:[...atlasOpportunities,...local.atlasCustom],organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

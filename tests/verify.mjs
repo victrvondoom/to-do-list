@@ -1,0 +1,346 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+
+const dist = path.resolve(import.meta.dirname, '../dist');
+const mod = file => import(pathToFileURL(path.join(dist, file)).href);
+
+class MockNode {
+  constructor(tag = '#text', text = '') {
+    this.tagName = tag.toUpperCase();
+    this._text = text;
+    this.children = [];
+    this.attributes = new Map();
+    this.dataset = {};
+    this.listeners = new Map();
+    this.style = {};
+    this.value = '';
+    this.checked = false;
+    this.disabled = false;
+    this.open = false;
+    this.isConnected = true;
+    this.clientWidth = 800;
+    this.clientHeight = 500;
+    this.elements = {username:{value:''}};
+    this.classList = {
+      _set: new Set(),
+      add: (...cls) => cls.forEach(c => this.classList._set.add(c)),
+      remove: (...cls) => cls.forEach(c => this.classList._set.delete(c)),
+      toggle: (c, f) => (f === undefined ? (this.classList._set.has(c) ? this.classList._set.delete(c) : this.classList._set.add(c)) : (f ? this.classList._set.add(c) : this.classList._set.delete(c))),
+      contains: c => this.classList._set.has(c)
+    };
+  }
+  set className(v) { this.classList._set = new Set(String(v).split(/\s+/).filter(Boolean)); }
+  get className() { return [...this.classList._set].join(' '); }
+  set id(v) { this._id = v; idMap.set(v, this); }
+  get id() { return this._id; }
+  set textContent(v) { this._text = String(v ?? ''); this.children = []; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
+  append(...nodes) {
+    for (const n of nodes) {
+      if (n == null) continue;
+      if (n instanceof MockNode && n.tagName === '#FRAGMENT') {
+        this.append(...n.children);
+        continue;
+      }
+      const node = typeof n === 'string' ? new MockNode('#text', n) : n;
+      node.parentNode = this;
+      this.children.push(node);
+      if (this.tagName === 'SELECT' && node.tagName === 'OPTION' && this.children.length === 1) {
+        this.value = node.value;
+      }
+    }
+  }
+  prepend(...nodes) {
+    for (const n of [...nodes].reverse()) {
+      const node = typeof n === 'string' ? new MockNode('#text', n) : n;
+      node.parentNode = this;
+      this.children.unshift(node);
+    }
+  }
+  insertBefore(newNode, ref) {
+    newNode.parentNode = this;
+    const idx = this.children.indexOf(ref);
+    if (idx >= 0) this.children.splice(idx, 0, newNode);
+    else this.children.push(newNode);
+  }
+  replaceChildren(...nodes) { this.children = []; this._text = ''; this.append(...nodes); }
+  after(...nodes) {
+    if (!this.parentNode) return;
+    const idx = this.parentNode.children.indexOf(this);
+    const wrapped = nodes.map(n => { n.parentNode = this.parentNode; return n; });
+    this.parentNode.children.splice(idx + 1, 0, ...wrapped);
+  }
+  closest(sel) {
+    let cur = this;
+    while (cur) {
+      if (sel === 'tr' && cur.tagName === 'TR') return cur;
+      if (sel === 'button' && cur.tagName === 'BUTTON') return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  setAttribute(k, v) { this.attributes.set(k, String(v)); }
+  removeAttribute(k) { this.attributes.delete(k); }
+  getAttribute(k) { return this.attributes.get(k) ?? null; }
+  addEventListener(type, fn) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const match = node => {
+      if (sel.startsWith('.')) return node.classList.contains(sel.slice(1));
+      if (sel === '[data-section]') return Boolean(node.dataset.section);
+      if (sel === 'input' || sel === 'canvas') return node.tagName === sel.toUpperCase();
+      if (sel.startsWith('#')) return node.id === sel.slice(1);
+      return false;
+    };
+    const walk = n => {
+      for (const c of n.children ?? []) {
+        if (match(c)) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
+  getContext() {
+    return {
+      setTransform() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}, stroke() {},
+      moveTo() {}, lineTo() {}, quadraticCurveTo() {}, fillRect() {}, translate() {}, scale() {},
+      setLineDash() {},
+      createRadialGradient: () => ({ addColorStop() {} })
+    };
+  }
+  getBoundingClientRect() { return {left:0, top:0, width:800, height:500}; }
+  focus() {}
+  scrollIntoView() {}
+  showModal() {}
+  close() {}
+  click() {}
+  setPointerCapture() {}
+}
+
+globalThis.Node = MockNode;
+globalThis.CSS = { escape: s => String(s) };
+globalThis.devicePixelRatio = 1;
+globalThis.ResizeObserver = class { observe() {} };
+globalThis.requestAnimationFrame = () => 1;
+globalThis.fetch = async () => ({ ok: true, json: async () => [[0, 0]] });
+
+const idMap = new Map();
+const rootDoc = new MockNode('BODY');
+const makeIds = ids => ids.forEach(id => {
+  const n = new MockNode(id === 'region-globe' ? 'SECTION' : 'DIV');
+  n.id = id;
+  if (id === 'region-globe') {
+    const canvas = new MockNode('CANVAS');
+    const reg = new MockNode('DIV'); reg.className = 'regions';
+    const det = new MockNode('DIV'); det.className = 'globe-detail';
+    const capEl = new MockNode('P'); capEl.className = 'globe-caption';
+    n.append(canvas, reg, det, capEl);
+  }
+  if (id === 'github-form') n.elements = {username: new MockNode('INPUT')};
+  rootDoc.append(n);
+});
+
+const storeMap = new Map();
+globalThis.localStorage = {
+  getItem: k => storeMap.has(k) ? storeMap.get(k) : null,
+  setItem: (k, v) => storeMap.set(k, String(v)),
+  removeItem: k => storeMap.delete(k)
+};
+
+const winListeners = new Map();
+globalThis.location = { hash: '', search: '', pathname: '/' };
+globalThis.history = { replaceState() {} };
+globalThis.window = {
+  addEventListener: (t, fn) => {
+    if (!winListeners.has(t)) winListeners.set(t, []);
+    winListeners.get(t).push(fn);
+  }
+};
+globalThis.document = {
+  hidden: false,
+  activeElement: null,
+  getElementById: id => idMap.get(id) ?? null,
+  createElement: tag => new MockNode(tag),
+  createTextNode: text => new MockNode('#text', text),
+  createDocumentFragment: () => new MockNode('#fragment'),
+  querySelectorAll: sel => rootDoc.querySelectorAll(sel)
+};
+
+// 1. Validate Opportunity Atlas contract
+const atlas = await mod('opportunity-atlas.js');
+const atlasErrors = atlas.validateAtlasCatalog();
+assert.deepEqual(atlasErrors, [], `Atlas contract failed: ${atlasErrors.join('; ')}`);
+assert.equal(atlas.atlasTracks.length, 12);
+assert.ok(atlas.atlasOpportunities.length >= 55);
+
+// 2. Validate opportunities, organizations, and eventDetails contracts
+const opp = await mod('opportunities.js');
+const orgs = await mod('organizations.js');
+const details = await mod('event-details.js');
+const cap = await mod('capture.js');
+const stor = await mod('storage.js');
+
+for (const key of Object.keys(opp.programBriefs)) assert.ok(opp.programs.includes(key));
+for (const h of opp.hackathons) assert.ok(details.eventDetails[h.id], `Missing eventDetails for ${h.id}`);
+assert.equal(opp.twitterLinkedinPrograms.length, 18);
+for (const item of opp.twitterLinkedinPrograms) {
+  assert.ok(item.checked, `Missing checked date on social #${item.order}`);
+  if (item.verified !== false) {
+    assert.ok(item.sources?.length >= 1, `Missing sources on verified social #${item.order}`);
+    for (const s of item.sources) assert.match(s.url, /^https:\/\//);
+  }
+}
+assert.equal(opp.nicheProPrograms.length, 16);
+for (const item of opp.nicheProPrograms) {
+  assert.ok(item.checked && item.sources?.length >= 1, `Missing evidence on niche ${item.id}`);
+  for (const s of item.sources) assert.match(s.url, /^https:\/\//);
+}
+for (const item of atlas.atlasOpportunities) {
+  assert.ok(item.checked && item.sources?.length >= 1, `Missing evidence on atlas ${item.id}`);
+}
+assert.equal(orgs.programOrganizations.filter(x => x.program === 'MLH Fellowship').length, 6);
+assert.equal(orgs.programOrganizations.filter(x => x.program === 'Outreachy').length, 11);
+
+// 3. Validate storage.js fresh + legacy migration + Atlas & evidence nodes
+const fresh = stor.defaultState();
+for (const root of ['radar','hackathons','open-source','bug-bounty','study','twitter-linkedin','niche-pro','atlas','inbox']) {
+  assert.ok(fresh.groups.some(g => g.id === root), `Missing root ${root}`);
+}
+for (const track of atlas.atlasTracks) {
+  assert.ok(fresh.groups.some(g => g.id === 'atlas-track-' + track.id), `Missing track ${track.id}`);
+}
+assert.ok(fresh.groups.find(g => g.id === 'niche-mlh-spring-2027')?.evidence?.sources?.length >= 1);
+assert.ok(fresh.groups.find(g => g.id === 'atlas-cern-summer')?.evidence?.sources?.length >= 1);
+assert.ok(fresh.groups.find(g => g.id === 'social-15')?.evidence?.sources?.length >= 1);
+assert.ok(fresh.groups.find(g => g.id === 'neo4j')?.evidence?.sources?.length >= 1);
+localStorage.setItem('dayboard-opportunity-map-v1', 'null');
+assert.ok(stor.readState().groups.length > 100);
+localStorage.setItem('dayboard-opportunity-map-v1', JSON.stringify({groups:[{id:'hackathons',title:'Hackathons',parent:'root'}]}));
+const migrated = stor.readState();
+assert.ok(migrated.groups.some(g => g.id === 'atlas-cern-summer'));
+
+// 4. Validate capture.js invariants
+assert.equal(cap.normalize(undefined), '');
+assert.ok(cap.makeGraph({}).nodes.has('root'));
+assert.equal(cap.planCapture(null, null).entries.length, 0);
+assert.deepEqual(cap.getRelations({refs:{root:[null,{target:'missing'}]}}, cap.makeGraph({})), [{from:'root',to:null,label:'',kind:'related'}]);
+const plan = cap.planCapture([
+  'Review report',
+  'Test build',
+  '  [[Review report]]',
+  'Apply CERN Summer Student Programme',
+  'Apply Tiny Tapeout',
+  'Apply Emergent Ventures'
+].join('\n'), fresh);
+assert.equal(plan.entries.length, 5);
+const testBuild = plan.entries.find(e => e.task.title === 'Test build');
+assert.ok(plan.draft.refs[testBuild.id]?.length === 1);
+assert.equal(plan.entries.find(e => e.task.title === 'Apply Tiny Tapeout').parent, 'atlas-track-hardware-silicon');
+
+const linkOnly = cap.planCapture('[[Review report]]', fresh, 'atlas');
+assert.equal(linkOnly.linksAdded, 1);
+
+// 5. Seed corrupt/legacy localStorage and execute dashboard.js across all routes & interactions
+localStorage.setItem('dayboard-opportunities-local-v1', JSON.stringify({focusIds:null,organizations:[{program:'Google Summer of Code',values:null}]}));
+makeIds(['navigation','topics','content','next','next-name','next-date','hero-metrics','export-json','github','github-form','github-open','github-cancel','region-globe']);
+await mod('dashboard.js');
+assert.equal(idMap.get('hero-metrics').children.length, 4);
+
+const routes = [
+  '#radar',
+  '#hackathons',
+  '#hackathons/neo4j',
+  '#open-source',
+  '#open-source/program-0/aossie',
+  '#open-source/program-1/history',
+  '#open-source/program-2',
+  '#open-source/program-3',
+  '#bug-bounty',
+  '#study',
+  '#twitter-linkedin',
+  '#niche-pro',
+  '#atlas',
+  ...atlas.atlasTracks.map(t => '#atlas/' + t.id),
+  '#map'
+];
+for (const hash of routes) {
+  globalThis.location.hash = hash;
+  for (const fn of winListeners.get('hashchange') ?? []) fn();
+  const content = idMap.get('content');
+  assert.ok(content.children.length > 0, `Empty content for ${hash}`);
+  if (hash === '#map') {
+    assert.ok(idMap.get('nodes').children.length > 100, 'Embedded map nodes failed to render');
+    const capText = idMap.get('capture-text');
+    capText.value = 'Embedded map task under Atlas';
+    for (const fn of idMap.get('capture-form').listeners.get('submit') ?? []) fn({preventDefault() {}});
+  } else {
+    const firstPin = content.querySelector('.pin-btn');
+    if (firstPin?.listeners.get('click')?.length) firstPin.listeners.get('click')[0]();
+    if (hash === '#atlas') {
+      const deadlinePreset = content.querySelectorAll('.preset-pill')[1];
+      if (deadlinePreset?.listeners.get('click')?.length) deadlinePreset.listeners.get('click')[0]();
+      const firstMapBtn = content.querySelector('.map-push-btn');
+      if (firstMapBtn?.listeners.get('click')?.length) firstMapBtn.listeners.get('click')[0]();
+    }
+    const firstToggle = content.querySelector('.event-toggle');
+    if (firstToggle?.listeners.get('click')?.length) firstToggle.listeners.get('click')[0]();
+    const viewSwitch = content.querySelector('.view-switch');
+    const tableBtn = viewSwitch?.children?.[1];
+    if (tableBtn?.listeners.get('click')?.length) {
+      tableBtn.listeners.get('click')[0]();
+      const cardsBtn = content.querySelector('.view-switch')?.children?.[0];
+      if (cardsBtn?.listeners.get('click')?.length) cardsBtn.listeners.get('click')[0]();
+    }
+  }
+}
+assert.ok(stor.readState().tasks.some(t => t.sourceUid), 'Map push from Atlas did not save task');
+
+// Test Radar quick-add with URL in slot 2
+globalThis.location.hash = '#radar';
+for (const fn of winListeners.get('hashchange') ?? []) fn();
+const quickForm = idMap.get('content').querySelector('.quick-add');
+const quickInput = quickForm?.querySelector('input');
+quickInput.value = 'Verify new opportunity | https://example.com';
+for (const fn of quickForm.listeners.get('submit') ?? []) fn({preventDefault() {}});
+assert.ok(JSON.parse(localStorage.getItem('dayboard-opportunities-local-v1')).twitterLinkedin.some(x => x.title === 'Verify new opportunity'));
+
+// 6. Execute standalone map.js mount
+idMap.clear();
+winListeners.clear();
+rootDoc.children = [];
+makeIds(['viewport','nodes','wires','capture','capture-text','tree','inspector','message','storage','collapse','focus','open-capture','close-capture','capture-error','route','capture-form','search','fit','in','out']);
+const {mountMap} = await mod('map.js');
+mountMap(document);
+assert.ok(idMap.get('tree').children.length > 0);
+assert.ok(idMap.get('nodes').children.length > 100);
+
+// 7. Verify index.html & map.html local asset references and nav sections
+const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
+for (const section of ['radar','hackathons','open-source','bug-bounty','study','twitter-linkedin','niche-pro','atlas','map']) {
+  assert.ok(indexHtml.includes(`data-section="${section}"`), `Missing nav link for ${section}`);
+}
+for (const htmlFile of ['index.html', 'map.html']) {
+  const html = await fs.readFile(path.join(dist, htmlFile), 'utf8');
+  for (const m of html.matchAll(/(?:src|href)="\.?\/?([^"#?]+)"/g)) {
+    const target = m[1];
+    if (/^https?:/.test(target) || target === '' || target === './') continue;
+    await fs.stat(path.join(dist, target));
+  }
+}
+
+console.log('REPO VERIFICATION PASSED:', {
+  atlasTracks: atlas.atlasTracks.length,
+  atlasOpportunities: atlas.atlasOpportunities.length,
+  routesTested: routes.length,
+  mapNodesRendered: idMap.get('nodes').children.length,
+  orgs: orgs.programOrganizations.length,
+  hackathons: opp.hackathons.length
+});
+process.exit(0);

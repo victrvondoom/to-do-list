@@ -7,6 +7,7 @@ const groupsByProject = {
   'DSA & college academics':'study',
   'Twitter / LinkedIn programs':'twitter-linkedin',
   'Niche & pro programs':'niche-pro',
+  'Opportunity atlas':'atlas',
   'Personal':'inbox'
 };
 
@@ -49,6 +50,18 @@ function suggestedParent(title, graph, target) {
   if (/\b(?:lfx|lfx mentorship)\b/.test(text)) matches.add('program-4');
   if (/\b(?:dsa|algorithms)\b/.test(text)) matches.add('dsa');
   if (/\b(?:hackathon|hackathons)\b/.test(text)) matches.add('hackathons');
+  if (/\b(?:mitacs|daad|cern|iasc|eth zurich|epfl|oist|surge|research internship)\b/.test(text)) matches.add('atlas-track-research-labs');
+  if (/\b(?:lfx|llvm|julia|jsoc|freebsd|kernel|ebpf|zephyr|compiler)\b/.test(text)) matches.add('atlas-track-kernel-systems');
+  if (/\b(?:worldquant|imc prosperity|optiver|ready trader|jane street|quant|trading)\b/.test(text)) matches.add('atlas-track-quant-trading');
+  if (/\b(?:ctf|flare|picoctf|icpc|kaggle|hacker cup)\b/.test(text)) matches.add('atlas-track-competitions');
+  if (/\b(?:cantina|sherlock|codehawks|patch rewards|security audit|bug bounty)\b/.test(text)) matches.add('atlas-track-security-audits');
+  if (/\b(?:cfp|kubecon|indiafoss|write for donations|lwn)\b/.test(text)) matches.add('atlas-track-speaking-writing');
+  if (/\b(?:neurips|usenix|black hat|travel grant|scholarship)\b/.test(text)) matches.add('atlas-track-travel-grants');
+  if (/\b(?:emergent ventures|1517|medici|github sponsors|gradcapital|south park commons|z fellows|entrepreneur first)\b/.test(text)) matches.add('atlas-track-founder-grants');
+  if (/\b(?:c4gt|govtech|sisfs|seed fund|mozilla fellowship)\b/.test(text)) matches.add('atlas-track-civic-public-goods');
+  if (/\b(?:tiny tapeout|shakti|risc v|hackaday|asic|space apps|nasa)\b/.test(text)) matches.add('atlas-track-hardware-silicon');
+  if (/\b(?:student pack|aws activate|cloud credits|vercel oss|cloudflare|alexandria|modal|nvidia inception)\b/.test(text)) matches.add('atlas-track-compute-credits');
+  if (/\b(?:campus experts|community builders|devrel|hugging face)\b/.test(text)) matches.add('atlas-track-creator-devrel');
   for (const id of [...matches]) {
     if ([...matches].some(other => other !== id && ancestors(other,graph).includes(id))) matches.delete(id);
   }
@@ -99,12 +112,18 @@ function cleanTask(text) {
 }
 
 export function planCapture(input, state, target = null) {
-  const draft = structuredClone(state);
+  const src = state && typeof state === 'object' ? state : {};
+  const draft = structuredClone({
+    groups:Array.isArray(src.groups) ? src.groups : [],
+    tasks:Array.isArray(src.tasks) ? src.tasks : [],
+    parents:src.parents && typeof src.parents === 'object' ? src.parents : {},
+    refs:src.refs && typeof src.refs === 'object' ? src.refs : {}
+  });
   const graph = makeGraph(draft);
   const stack = [];
   const entries = [];
   const linkOnly = [];
-  for (const line of input.split(/\r?\n/)) {
+  for (const line of String(input ?? '').split(/\r?\n/)) {
     const text = line.trim();
     if (!text) continue;
     const indent = line.match(/^\s*/)[0].replace(/\t/g,'  ').length;
@@ -167,8 +186,9 @@ export function getRelations(state, graph) {
     if (!graph.nodes.has(from) || !Array.isArray(links)) continue;
     for (const link of links) {
       if (!link) continue;
-      const target = graph.nodes.has(link.target) ? link.target : identify(link.label,graph,graph.nodes.get(from).parent);
-      if (target !== from) edges.push({from,to:target,label:link.label,kind:link.kind});
+      const label = String(link.label ?? '');
+      const target = graph.nodes.has(link.target) ? link.target : identify(label,graph,graph.nodes.get(from).parent);
+      if (target !== from) edges.push({from,to:target,label,kind:link.kind || 'related'});
     }
   }
   return edges;

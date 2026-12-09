@@ -14,6 +14,14 @@ On macOS or Linux, use `python3` in place of `py`. Open [localhost:8000](http://
 
 The site uses plain HTML, CSS, and JavaScript. The `dist/` folder is ready to serve without a build or npm install. External source links and remotely hosted logos require an internet connection.
 
+## Verify
+
+Run the zero-dependency module, contract, and DOM smoke test suite with Node.js:
+
+```powershell
+node tests/verify.mjs
+```
+
 ## Files
 
 | Path | What it contains |

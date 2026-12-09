@@ -66,24 +66,24 @@ export function mountGlobe(host) {
       return {x:cx+radius*east,y:cy-radius*north,z:outward};
     }
     const shade = ctx.createRadialGradient(cx-radius*.28,cy-radius*.27,3,cx,cy,radius*1.04);
-    shade.addColorStop(0,'#253c68');
-    shade.addColorStop(.68,'#142549');
-    shade.addColorStop(1,'#070f24');
+    shade.addColorStop(0,'#ffffff');
+    shade.addColorStop(.68,'#f3efe5');
+    shade.addColorStop(1,'#e2dbcc');
     ctx.beginPath();
     ctx.arc(cx,cy,radius,0,Math.PI*2);
     ctx.fillStyle=shade;
-    ctx.shadowColor='#5877ad';
-    ctx.shadowBlur=12;
+    ctx.shadowColor='rgba(120,106,78,.22)';
+    ctx.shadowBlur=16;
     ctx.fill();
     ctx.shadowBlur=0;
-    ctx.strokeStyle='#8db5fb38';
+    ctx.strokeStyle='rgba(130,118,92,.32)';
     ctx.lineWidth=1;
     ctx.stroke();
     for (const point of points) {
       const p=project(point);
       if (p.z < .018) continue;
-      ctx.fillStyle='rgba(178,204,247,' + (.2+p.z*.48) + ')';
-      const size = Math.max(.55,.7+p.z*.65);
+      ctx.fillStyle='rgba(38,46,72,' + (.24+p.z*.55) + ')';
+      const size = Math.max(.7,.85+p.z*.7);
       ctx.fillRect(p.x,p.y,size,size);
     }
     for (const [index,route] of routes.entries()) {
@@ -96,7 +96,7 @@ export function mountGlobe(host) {
         else ctx.moveTo(p.x,p.y);
         visible=true;
       }
-      ctx.strokeStyle=selected===0||selected===index+1?'#ffad62d6':'#ffad625d';
+      ctx.strokeStyle=selected===0||selected===index+1?'rgba(179,106,36,.85)':'rgba(179,106,36,.34)';
       ctx.lineWidth=selected===index+1?1.8:1;
       ctx.stroke();
     }
@@ -106,13 +106,13 @@ export function mountGlobe(host) {
       if(p.z<.025) continue;
       targets.push({...p,index});
       ctx.beginPath();
-      ctx.arc(p.x,p.y,index===selected?5:3.1,0,Math.PI*2);
-      ctx.fillStyle=index===selected?'#ffe0a8':'#ffad62';
+      ctx.arc(p.x,p.y,index===selected?5:3.2,0,Math.PI*2);
+      ctx.fillStyle=index===selected?'#1f3488':'#b36a24';
       ctx.fill();
       if (index===selected) {
         ctx.beginPath();
-        ctx.arc(p.x,p.y,8,0,Math.PI*2);
-        ctx.strokeStyle='#ffe0a899';
+        ctx.arc(p.x,p.y,8.5,0,Math.PI*2);
+        ctx.strokeStyle='rgba(31,52,136,.42)';
         ctx.stroke();
       }
     }

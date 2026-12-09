@@ -187,7 +187,7 @@ const searchAliases = {
   codegeist:'CodeGist Atlassian',slay:'SlayX',twilio:'Twilio YC Hackathon',aicd:'ACD Global Hackathon',
   hackz:'Hack KZ Anna University Unstop',aadhaar:'IDathon UIDAI',contextcon:'Context Con HackerEarth'
 };
-const eventGroup = event => event.platform === 'Devpost' ? 'devpost' : event.platform === 'HackCulture' ? 'hackculture' : event.custom ? 'custom' : 'college';
+const eventGroup = event => event.custom ? 'custom' : event.platform === 'Devpost' ? 'devpost' : event.platform === 'HackCulture' ? 'hackculture' : 'college';
 
 function eventDrawer(event) {
   const evidence = getEventDetails(event);
@@ -305,6 +305,7 @@ function showHackathons(openEvent) {
         actions.append(removeButton('Remove ' + row.title,() => {
           local.customHackathons = local.customHackathons.filter(item => item.id !== row.id);
           delete local.hackathonProgress[row.id];
+          local.focusIds = local.focusIds.filter(id => id !== 'hack:' + row.id);
           render('hackathons');
         }));
       }
@@ -321,8 +322,10 @@ function showHackathons(openEvent) {
         cell.append(eventDrawer(event));
         drawerRow.append(cell);
         const toggle = grid.querySelector('#event-toggle-' + CSS.escape(selected));
-        toggle.setAttribute('aria-controls','event-detail-' + selected);
-        toggle.closest('tr').after(drawerRow);
+        if (toggle) {
+          toggle.setAttribute('aria-controls','event-detail-' + selected);
+          toggle.closest('tr')?.after(drawerRow);
+        }
       }
     }
     body.replaceChildren(grid);
@@ -371,6 +374,8 @@ function addForm(parent,label,placeholder,save,onSaved = () => render(active,par
     const lines = input.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
     const result = save(lines);
     if (result) { error.textContent = result; return; }
+    error.textContent = '';
+    input.value = '';
     store();
     onSaved();
   });
@@ -752,9 +757,10 @@ function showTwitterLinkedin() {
   const panel = $('content');
   if (message) panel.append(element('p',message,'form-alert'));
   const statusLabels = {listed:'Listed',review:'Verify',progress:'In progress',done:'Done'};
+  const socialKey = (item,idx) => item.id ?? ('custom-' + idx);
   const allRows = [
     ...twitterLinkedinPrograms.map(item => ({...item,key:'builtin-' + item.order})),
-    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:'custom-' + idx,custom:true}))
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:socialKey(item,idx),custom:true}))
   ].map(item => ({...item,effectiveStatus:local.twitterLinkedinStatus[item.key] ?? item.status ?? 'listed'}));
   const categories = [...new Set(allRows.map(row => row.category))];
   const filters = element('div','','toolbar');
@@ -799,9 +805,10 @@ function showTwitterLinkedin() {
       notesCell.append(element('span',row.notes || '—'));
       if (row.custom) {
         notesCell.append(removeButton('Remove ' + row.title,() => {
-          const idx = local.twitterLinkedin.findIndex(item => item.title === row.title && item.notes === row.notes && item.url === row.url);
+          const idx = local.twitterLinkedin.findIndex((item,i) => socialKey(item,i) === row.key);
           if (idx >= 0) local.twitterLinkedin.splice(idx,1);
           delete local.twitterLinkedinStatus[row.key];
+          local.focusIds = local.focusIds.filter(id => id !== 'social:' + row.key);
           render('twitter-linkedin');
         }));
       }
@@ -834,7 +841,7 @@ function showTwitterLinkedin() {
       return 'Enter a title and up to four columns (Title | Category | https://link | Notes).';
     }
     local.twitterLinkedin.push(...parsed.map(([title,cat = 'Open source',url = '',notes = '']) => ({
-      title,category:cat || 'Open source',status:'listed',...(url ? {url,urlLabel:linkLabel(url)} : {}),notes
+      id:'social-' + crypto.randomUUID(),title,category:cat || 'Open source',status:'listed',...(url ? {url,urlLabel:linkLabel(url)} : {}),notes
     })));
   },() => render('twitter-linkedin'));
 }
@@ -865,8 +872,10 @@ function showStudy(openId) {
       const titleNode = element('span',row.title,row.done ? 'study-done' : '');
       const notesCell = element('div','','row-actions');
       notesCell.append(element('span',row.notes || '—'),removeButton('Remove ' + row.title,() => {
+        const uid = row.id ?? ('study:' + row.track + ':' + row.title + ':' + row.date);
         const idx = local.study.indexOf(row);
         if (idx >= 0) local.study.splice(idx,1);
+        local.focusIds = local.focusIds.filter(id => id !== uid);
         render('study',box.id);
       }));
       return [check,titleNode,row.date || '—',notesCell];
@@ -919,7 +928,7 @@ function collectRadarItems(now = Date.now()) {
   }
   const socialRows = [
     ...twitterLinkedinPrograms.map(item => ({...item,key:'builtin-' + item.order})),
-    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:'custom-' + idx}))
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:item.id ?? ('custom-' + idx)}))
   ];
   for (const row of socialRows) {
     const status = local.twitterLinkedinStatus[row.key] ?? row.status ?? 'listed';
@@ -1062,9 +1071,9 @@ function showRadar() {
       return;
     }
     if (url) {
-      const idx = local.twitterLinkedin.length;
-      local.twitterLinkedin.push({title,category:'Quick add',status:'progress',deadline:date || undefined,url,urlLabel:linkLabel(url),notes});
-      local.focusIds = [...new Set([...local.focusIds,'social:custom-' + idx])];
+      const id = 'social-' + crypto.randomUUID();
+      local.twitterLinkedin.push({id,title,category:'Quick add',status:'progress',deadline:date || undefined,url,urlLabel:linkLabel(url),notes});
+      local.focusIds = [...new Set([...local.focusIds,'social:' + id])];
     } else {
       const id = 'study-' + crypto.randomUUID();
       local.study.push({id,track:'DSA preparation',title,date,notes,done:false});
@@ -1328,15 +1337,16 @@ function updateOverview() {
   const totalBugs = 1 + local.bugBounties.length;
   const openStudy = local.study.filter(row => !row.done).length;
   const totalSocial = twitterLinkedinPrograms.length + local.twitterLinkedin.length;
-  const verifySocial = twitterLinkedinPrograms.filter((row,idx) => (local.twitterLinkedinStatus['builtin-' + row.order] ?? row.status) === 'review').length +
-    local.twitterLinkedin.filter((row,idx) => (local.twitterLinkedinStatus['custom-' + idx] ?? row.status) === 'review').length;
-  const socialUpcoming = twitterLinkedinPrograms.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length +
-    local.twitterLinkedin.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length;
-  const urgentCount = currentEvents.filter(row => row.status === 'upcoming' && radarTimestamp(row.action) - now <= 2 * 86400000).length;
+  const verifySocial = twitterLinkedinPrograms.filter(row => (local.twitterLinkedinStatus['builtin-' + row.order] ?? row.status) === 'review').length +
+    local.twitterLinkedin.filter((row,idx) => (local.twitterLinkedinStatus[row.id ?? ('custom-' + idx)] ?? row.status) === 'review').length;
+  const radarItems = collectRadarItems(now);
+  const focusCount = radarItems.filter(item => local.focusIds.includes(item.uid) && !item.done).length;
+  const urgentCount = radarItems.filter(item => item.bucket === 'urgent').length;
+  const actionableUpcoming = radarItems.filter(item => !item.done && Number.isFinite(item.ts) && item.ts >= now).length;
   const totalNiche = nicheProPrograms.length + local.nichePro.length;
   const activeNiche = [...nicheProPrograms,...local.nichePro].filter(row => (local.nicheStatus[row.id] ?? 'researching') !== 'researching').length;
   const captions = {
-    'radar':urgentCount + ' urgent · ' + (local.focusIds.length ? local.focusIds.length + ' focus ★' : (upcomingCount + socialUpcoming) + ' upcoming'),
+    'radar':urgentCount + ' urgent · ' + (focusCount ? focusCount + ' focus ★' : actionableUpcoming + ' upcoming'),
     'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
     'open-source':totalOrgs + ' orgs · ' + programs.length + ' programs',
     'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),

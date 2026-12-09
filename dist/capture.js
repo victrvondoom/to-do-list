@@ -1,5 +1,14 @@
 export const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const groupsByProject = {'Hackathons':'hackathons','Open source contributions':'open-source','Bug bounty':'bug-bounty','DSA & college academics':'study','Personal':'inbox'};
+const groupsByProject = {
+  'Catch-up radar':'radar',
+  'Hackathons':'hackathons',
+  'Open source contributions':'open-source',
+  'Bug bounty':'bug-bounty',
+  'DSA & college academics':'study',
+  'Twitter / LinkedIn programs':'twitter-linkedin',
+  'Niche & pro programs':'niche-pro',
+  'Personal':'inbox'
+};
 
 export function makeGraph(state) {
   const nodes = new Map([['root',{id:'root',title:'Dayboard',type:'root'}]]);
@@ -34,6 +43,10 @@ function suggestedParent(title, graph, target) {
     if (name.length > 2 && text.includes(' ' + name + ' ')) matches.add(node.id);
   }
   if (/\b(?:gsoc|google summer of code)\b/.test(text)) matches.add('program-0');
+  if (/\b(?:sob|summer of bitcoin)\b/.test(text)) matches.add('program-1');
+  if (/\b(?:mlh|mlh fellowship)\b/.test(text)) matches.add('program-2');
+  if (/\b(?:outreachy)\b/.test(text)) matches.add('program-3');
+  if (/\b(?:lfx|lfx mentorship)\b/.test(text)) matches.add('program-4');
   if (/\b(?:dsa|algorithms)\b/.test(text)) matches.add('dsa');
   if (/\b(?:hackathon|hackathons)\b/.test(text)) matches.add('hackathons');
   for (const id of [...matches]) {
@@ -70,7 +83,7 @@ function splitLine(text) {
 function ensurePath(parts, state, graph, parent) {
   for (const title of parts) {
     if (!normalize(title)) continue;
-    const current = graph.children.get(parent)?.find(id => normalize(graph.nodes.get(id).title) === normalize(title));
+    const current = graph.children.get(parent)?.find(id => normalize(graph.nodes.get(id)?.title ?? '') === normalize(title));
     if (current) { parent = current; continue; }
     const group = {id:crypto.randomUUID(),title,parent,project:graph.nodes.get(parent)?.project ?? 'Personal',type:'group'};
     state.groups.push(group);
@@ -90,6 +103,7 @@ export function planCapture(input, state, target = null) {
   const graph = makeGraph(draft);
   const stack = [];
   const entries = [];
+  const linkOnly = [];
   for (const line of input.split(/\r?\n/)) {
     const text = line.trim();
     if (!text) continue;
@@ -108,7 +122,12 @@ export function planCapture(input, state, target = null) {
       if (known) { inferredParent = known; lineText = under[1]; }
     }
     const parsed = splitLine(lineText);
-    if (!normalize(parsed.title)) continue;
+    if (!normalize(parsed.title)) {
+      if (parsed.references.length && inferredParent && graph.nodes.has(inferredParent)) {
+        linkOnly.push({id:inferredParent,parent:graph.nodes.get(inferredParent).parent ?? 'root',parsed});
+      }
+      continue;
+    }
     const parent = path.length ? ensurePath(path,draft,graph,stack.at(-1)?.id ?? target ?? 'root') :
       suggestedParent(parsed.title,graph,inferredParent);
     const id = crypto.randomUUID();
@@ -120,11 +139,11 @@ export function planCapture(input, state, target = null) {
     entries.push({id,parent,task,parsed});
     stack.push({id,indent});
   }
-  for (const entry of entries) {
+  for (const entry of [...entries,...linkOnly]) {
     const {id,task,parent,parsed} = entry;
     for (const reference of parsed.references) {
       const match = identify(reference.label,graph,parent);
-      if (reference.natural && (!match || match === id)) {
+      if (reference.natural && task && (!match || match === id)) {
         task.title = parsed.original;
         graph.nodes.get(id).title = parsed.original;
         continue;
@@ -142,8 +161,8 @@ export function planCapture(input, state, target = null) {
 
 export function getRelations(state, graph) {
   const edges = [];
-  for (const [from,links] of Object.entries(state.refs)) {
-    if (!graph.nodes.has(from)) continue;
+  for (const [from,links] of Object.entries(state.refs ?? {})) {
+    if (!graph.nodes.has(from) || !Array.isArray(links)) continue;
     for (const link of links) {
       const target = graph.nodes.has(link.target) ? link.target : identify(link.label,graph,graph.nodes.get(from).parent);
       if (target !== from) edges.push({from,to:target,label:link.label,kind:link.kind});

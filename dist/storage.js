@@ -1,4 +1,4 @@
-import {hackathons,programs,twitterLinkedinPrograms} from './opportunities.js';
+import {hackathons,programs,twitterLinkedinPrograms,nicheProPrograms} from './opportunities.js';
 import {featuredOrganizations} from './organizations.js';
 import {sobData} from './sob-data.js';
 import {sobRoute} from './sob-tracker.js';
@@ -59,6 +59,9 @@ export function defaultState() {
   groups.push(...twitterLinkedinPrograms.map(item => ({
     id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin'
   })));
+  groups.push(...nicheProPrograms.map(item => ({
+    id:'niche-' + item.id,title:item.title,parent:'niche-pro',project:'Niche & pro programs',url:'./#niche-pro'
+  })));
   groups.push(...organizationNodes());
   return {groups,tasks:[],parents:{},refs:{}};
 }
@@ -74,8 +77,11 @@ export function readState() {
   const currentSocial = twitterLinkedinPrograms.map(item => ({
     id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin'
   }));
+  const currentNiche = nicheProPrograms.map(item => ({
+    id:'niche-' + item.id,title:item.title,parent:'niche-pro',project:'Niche & pro programs',url:'./#niche-pro'
+  }));
   const currentOrganizations = organizationNodes();
-  const managed = [...currentRoots,...currentSocial,...currentOrganizations];
+  const managed = [...currentRoots,...currentSocial,...currentNiche,...currentOrganizations];
   const byId = new Map(managed.map(node=>[node.id,node]));
   const ids = new Set(state.groups.map(group=>group.id));
   state.groups = state.groups.map(group=>byId.get(group.id) ?? group);

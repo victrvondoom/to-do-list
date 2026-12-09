@@ -26,22 +26,31 @@ function csvText(project) {
     project.mentor,project.source,(project.links??[]).join(' | '),project.note];
 }
 function kind(url) {
-  const path = new URL(url).pathname;
-  if (/\/pull\/\d+/.test(path)) return 'Pull request';
-  if (/\/issues\/\d+/.test(path)) return 'Issue';
-  if (/\/commit[s]?\b/.test(path)) return 'Commit history';
-  if (new URL(url).hostname.endsWith('github.com')) return 'GitHub';
-  return 'Project artifact';
+  try {
+    const parsed = new URL(url);
+    const path = parsed.pathname;
+    if (/\/pull\/\d+/.test(path)) return 'Pull request';
+    if (/\/issues\/\d+/.test(path)) return 'Issue';
+    if (/\/commit[s]?\b/.test(path)) return 'Commit history';
+    if (parsed.hostname.endsWith('github.com')) return 'GitHub';
+    return 'Project artifact';
+  } catch {
+    return 'Project artifact';
+  }
 }
 function repository(url) {
-  const parsed = new URL(url);
-  if (parsed.hostname==='gitea.coracle.social' && parsed.pathname.startsWith('/coracle/flotilla')) {
-    return 'https://gitea.coracle.social/coracle/flotilla';
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname==='gitea.coracle.social' && parsed.pathname.startsWith('/coracle/flotilla')) {
+      return 'https://gitea.coracle.social/coracle/flotilla';
+    }
+    if (parsed.hostname !== 'github.com') return null;
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length < 2 || ['orgs','topics','sponsors'].includes(parts[0])) return null;
+    return 'https://github.com/' + parts.slice(0,2).join('/').replace(/\.git$/i,'');
+  } catch {
+    return null;
   }
-  if (parsed.hostname !== 'github.com') return null;
-  const parts = parsed.pathname.split('/').filter(Boolean);
-  if (parts.length < 2 || ['orgs','topics','sponsors'].includes(parts[0])) return null;
-  return 'https://github.com/' + parts.slice(0,2).join('/').replace(/\.git$/i,'');
 }
 
 export function renderSob(panel,ui,orgId,projectId) {
@@ -208,7 +217,7 @@ export function renderSob(panel,ui,orgId,projectId) {
       if(checked?.length) body.append(element('h4','Pull requests checked on '+sobData.checked),table(['Pull request','Status','Merged date'],checked));
       cell.append(body);
       details.append(cell);
-      grid.querySelector('#sob-project-'+CSS.escape(row.id)).closest('tr').after(details);
+      grid.querySelector('#sob-project-'+CSS.escape(row.id))?.closest('tr')?.after(details);
     }
     return grid;
   }

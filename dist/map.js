@@ -365,7 +365,7 @@ function openCapture(parent = null) {
   target = parent;
   input.value = '';
   $('capture-error').textContent = '';
-  $('route').textContent = parent ? 'Adding under ' + graph.nodes.get(parent).title : 'Destination is detected from your text.';
+  $('route').textContent = parent ? 'Adding under ' + (graph.nodes.get(parent)?.title ?? 'Workspace') : 'Destination is detected from your text.';
   capture.showModal();
   input.focus();
 }
@@ -377,7 +377,7 @@ input.addEventListener('input',() => {
   const first = input.value.split(/\r?\n/).find(line => line.trim());
   const preview = first ? planCapture(first,state,target) : null;
   const entry = preview?.entries[0];
-  $('route').textContent = entry ? 'First task goes under ' + preview.graph.nodes.get(entry.parent).title : 'Destination is detected from your text.';
+  $('route').textContent = entry ? 'First task goes under ' + (preview.graph.nodes.get(entry.parent)?.title ?? 'Inbox') : 'Destination is detected from your text.';
 });
 $('capture-form').addEventListener('submit',event => {
   event.preventDefault();

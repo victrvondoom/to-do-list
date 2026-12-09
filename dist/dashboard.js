@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, programs, juspay} from './opportunities.js';
+import {eventRows, nextAction, displayDate, programs, juspay, twitterLinkedinPrograms} from './opportunities.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
 import {eventDetails} from './event-details.js';
@@ -10,11 +10,12 @@ const sections = [
   ['hackathons','Hackathons','Deadline queue','◷'],
   ['open-source','Open source contributions','Programs & organizations','◇'],
   ['bug-bounty','Bug bounty','Disclosure programs','◈'],
-  ['study','DSA & college academics','Study notes & due dates','▤']
+  ['study','DSA & college academics','Study notes & due dates','▤'],
+  ['twitter-linkedin','Twitter / LinkedIn programs','Social feed shortlist','✦']
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'dayboard-opportunities-local-v1';
-let local = {organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[]};
+let local = {organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],twitterLinkedin:[]};
 try { local = {...local,...JSON.parse(localStorage.getItem(storageKey) ?? '{}')}; }
 catch { /* The public dashboard still works when local storage is unavailable. */ }
 let active = '';
@@ -546,6 +547,70 @@ function showBug() {
   const panel = $('content');
   panel.append(sectionHead('Bug bounty'),table(['Company','Program','Deadline','Source'],[[brandLabel(juspay.title,juspay.logo),juspay.type,'—',link('Official policy',juspay.url)]]));
 }
+function showTwitterLinkedin() {
+  const panel = $('content');
+  if (message) panel.append(element('p',message,'form-alert'));
+  const allRows = [
+    ...twitterLinkedinPrograms,
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,custom:true}))
+  ];
+  const categories = [...new Set(allRows.map(row => row.category))];
+  const filters = element('div','','toolbar');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Find a program or note…';
+  search.setAttribute('aria-label','Find a Twitter or LinkedIn program');
+  const category = document.createElement('select');
+  category.setAttribute('aria-label','Filter by category');
+  for (const [value,label] of [['all','All categories'],...categories.map(name => [name,name])]) {
+    const option = element('option',label);
+    option.value = value;
+    category.append(option);
+  }
+  const count = element('span','','meta');
+  filters.append(search,category,count);
+  const body = element('div');
+  function visible() {
+    const query = search.value.toLowerCase().trim();
+    return allRows.filter(row =>
+      (category.value === 'all' || row.category === category.value) &&
+      [row.title,row.category,row.notes,row.url].filter(Boolean).join(' ').toLowerCase().includes(query)
+    );
+  }
+  function renderRows() {
+    const rows = visible();
+    count.textContent = rows.length + ' of ' + allRows.length + ' items';
+    body.replaceChildren(table(['#','Program / item','Category','Status','Link','Notes'],rows.map(row => [
+      String(row.order),
+      row.title,
+      row.category,
+      element('span',row.status === 'review' ? 'Verify' : row.custom ? 'Local' : 'Listed','pill ' + (row.status === 'review' ? 'review' : '')),
+      row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
+      row.notes || '—'
+    ]),'No items match these filters.'));
+  }
+  search.addEventListener('input',renderRows);
+  category.addEventListener('change',renderRows);
+  renderRows();
+  panel.append(
+    sectionHead('Twitter / LinkedIn programs',button('Download CSV',() => csv('dayboard-twitter-linkedin-programs.csv',[
+      ['#','Program / item','Category','Status','Link','Notes'],
+      ...visible().map(row => [row.order,row.title,row.category,row.status === 'review' ? 'Verify' : row.custom ? 'Local' : 'Listed',row.url ?? '',row.notes ?? ''])
+    ]))),
+    element('p','Curated programs, hackathons, fellowships, and links from Twitter and LinkedIn. Add extra entries below in plain text (saved in this browser).'),
+    filters,
+    body
+  );
+  addForm(panel,'Add programs in plain text','Program or item | Category | https://... | Notes',lines => {
+    const parsed = lines.map(line => line.split('|').map(value => value.trim()));
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 4 || (parts[2] && !/^https?:\/\//.test(parts[2])))) {
+      return 'Enter a title and up to four columns (Title | Category | https://link | Notes).';
+    }
+    local.twitterLinkedin.push(...parsed.map(([title,cat = 'Open source',url = '',notes = '']) => ({
+      title,category:cat || 'Open source',status:'listed',...(url ? {url,urlLabel:linkLabel(url)} : {}),notes
+    })));
+  },() => render('twitter-linkedin'));
+}
 function showStudy(openId) {
   const panel = $('content');
   panel.append(sectionHead('DSA & college academics'),element('p','Add a topic or assignment with an optional due date. Dated entries are ordered earliest first.'));
@@ -566,7 +631,7 @@ function showStudy(openId) {
     panel.append(box);
   }
 }
-const views = {'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy};
+const views = {'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin};
 function render(section,openId,organizationId) {
   active = Object.hasOwn(views,section) ? section : 'hackathons';
   $('content').replaceChildren();
@@ -600,7 +665,7 @@ window.addEventListener('hashchange',()=>{
 const first = events.find(row => row.rank === 1);
 $('next-name').textContent = first?.title ?? 'No upcoming deadline';
 $('next-date').textContent = first ? displayDate(nextAction(first)) : '';
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:events.map(event=>({...event,details:eventDetails[event.id]})),programs,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay],browserWorkspace:local},null,2)));
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:events.map(event=>({...event,details:eventDetails[event.id]})),programs,twitterLinkedinPrograms,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

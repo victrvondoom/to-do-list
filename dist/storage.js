@@ -9,6 +9,7 @@ const roots = [
   ['open-source','Open source contributions','open-source'],
   ['bug-bounty','Bug bounty','bug-bounty'],
   ['study','DSA & college academics','study'],
+  ['twitter-linkedin','Twitter / LinkedIn programs','twitter-linkedin'],
   ['inbox','Inbox',null]
 ];
 const platforms = [...new Set(hackathons.map(event => event.platform))];
@@ -61,11 +62,14 @@ export function readState() {
   const current = localStorage.getItem(stateKey);
   if (current === null) return defaultState();
   const state = JSON.parse(current);
+  const currentRoots = roots.map(([id,title,section]) => ({
+    id,title,parent:'root',project:title,url:section ? './#' + section : undefined
+  }));
   const currentOrganizations = organizationNodes();
-  const byId = new Map(currentOrganizations.map(node=>[node.id,node]));
+  const byId = new Map([...currentRoots,...currentOrganizations].map(node=>[node.id,node]));
   const ids = new Set(state.groups.map(group=>group.id));
   state.groups = state.groups.map(group=>byId.get(group.id) ?? group);
-  state.groups.push(...currentOrganizations.filter(group=>!ids.has(group.id)));
+  state.groups.push(...[...currentRoots,...currentOrganizations].filter(group=>!ids.has(group.id)));
   const events = new Set(hackathons.map(event=>event.id));
   state.groups = state.groups.map(group=>events.has(group.id) ? {...group,url:'./#hackathons/' + group.id} : group);
   return state;

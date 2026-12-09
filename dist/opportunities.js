@@ -8,6 +8,27 @@ export const juspay = {
   url:'https://juspay.io/vulnerability-disclosure-policy'
 };
 
+export const twitterLinkedinPrograms = [
+  {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',notes:'Google Summer of Code organization directory'},
+  {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',notes:'Mentor application'},
+  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',url:'https://github.com/meshery/meshery',urlLabel:'github.com/meshery/meshery',notes:'Target organizations (Meshery is also listed under LFX Mentorship)'},
+  {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'Bitcoin education and fellowship programs'},
+  {order:5,title:'OpenSSF',category:'Open source',status:'listed',url:'https://github.com/ossf',urlLabel:'github.com/ossf',notes:'Open Source Security Foundation (also listed under LFX Mentorship)'},
+  {order:6,title:'PBWoC · Winter of Code',category:'Open source',status:'listed',notes:'Winter of Code program'},
+  {order:7,title:'Contribute to Hugging Face containers',category:'Open source',status:'listed',notes:'Open-source container contributions'},
+  {order:8,title:'Amplify Hackathon (AWS)',category:'Hackathon',status:'listed',notes:'AWS Amplify hackathon'},
+  {order:9,title:'AWS Builder Center full account',category:'Builder / Account',status:'listed',notes:'Complete AWS Builder Center account setup'},
+  {order:10,title:'Paytm merchandise design',category:'Design / Content',status:'listed',notes:'Using Deck the Pixels giveaways, Adobe, and Nano Banana'},
+  {order:11,title:'Blogs & channels in public space',category:'Design / Content',status:'listed',notes:'Public blogging and community channels'},
+  {order:12,title:'Hive Forensics',category:'Open source',status:'listed',notes:'Open-source challenge'},
+  {order:13,title:'My portfolio',category:'Portfolio',status:'listed',url:'https://www.terishim.com',urlLabel:'terishim.com',notes:'Personal portfolio website'},
+  {order:14,title:'2027 Winter Online Hackathon | Peculab Taiwan – Seattle Bridge',category:'Hackathon',status:'listed',notes:'Peculab Taiwan – Seattle bridge'},
+  {order:15,title:'Shakti bls',category:'Needs check',status:'review',notes:'Marked unclear — verify program details'},
+  {order:16,title:'Bard Hackathon Starfield',category:'Needs check',status:'review',notes:'Marked unclear — verify hackathon details'},
+  {order:17,title:'BOSS Challenge · Bitcoin',category:'Fellowship',status:'listed',notes:'Bitcoin open-source challenge'},
+  {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',notes:'Research fellowship'}
+];
+
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});
 const devpost = (id,title,slug,submit,extra = {}) =>
   row(id,title,'Devpost','https://' + slug + '.devpost.com/details/dates',{submit,...extra});

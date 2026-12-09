@@ -1,4 +1,4 @@
-export const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export const normalize = (value = '') => String(value ?? '').normalize('NFKC').toLocaleLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const groupsByProject = {
   'Catch-up radar':'radar',
   'Hackathons':'hackathons',
@@ -10,11 +10,11 @@ const groupsByProject = {
   'Personal':'inbox'
 };
 
-export function makeGraph(state) {
+export function makeGraph(state = {}) {
   const nodes = new Map([['root',{id:'root',title:'Dayboard',type:'root'}]]);
   const children = new Map();
-  for (const group of state.groups) nodes.set(group.id,{...group,type:'group'});
-  for (const task of state.tasks) nodes.set(task.id,{...task,type:'task',parent:state.parents[task.id] ?? groupsByProject[task.project] ?? 'inbox'});
+  for (const group of state.groups ?? []) if (group?.id) nodes.set(group.id,{...group,type:'group'});
+  for (const task of state.tasks ?? []) if (task?.id) nodes.set(task.id,{...task,type:'task',parent:state.parents?.[task.id] ?? groupsByProject[task.project] ?? 'inbox'});
   for (const node of nodes.values()) {
     if (node.type === 'root') continue;
     if (!nodes.has(node.parent) || node.parent === node.id) node.parent = groupsByProject[node.project] ?? 'inbox';
@@ -145,25 +145,28 @@ export function planCapture(input, state, target = null) {
       const match = identify(reference.label,graph,parent);
       if (reference.natural && task && (!match || match === id)) {
         task.title = parsed.original;
-        graph.nodes.get(id).title = parsed.original;
+        const targetNode = graph.nodes.get(id);
+        if (targetNode) targetNode.title = parsed.original;
         continue;
       }
       if (match !== id) {
         const link = {label:reference.label,kind:reference.kind};
         if (match) link.target = match;
+        draft.refs ??= {};
         draft.refs[id] ??= [];
         if (!draft.refs[id].some(existing => existing.target === link.target && normalize(existing.label) === normalize(link.label) && existing.kind === link.kind)) draft.refs[id].push(link);
       }
     }
   }
-  return {draft,graph,entries};
+  return {draft,graph,entries,linksAdded:linkOnly.length};
 }
 
 export function getRelations(state, graph) {
   const edges = [];
-  for (const [from,links] of Object.entries(state.refs ?? {})) {
+  for (const [from,links] of Object.entries(state?.refs ?? {})) {
     if (!graph.nodes.has(from) || !Array.isArray(links)) continue;
     for (const link of links) {
+      if (!link) continue;
       const target = graph.nodes.has(link.target) ? link.target : identify(link.label,graph,graph.nodes.get(from).parent);
       if (target !== from) edges.push({from,to:target,label:link.label,kind:link.kind});
     }

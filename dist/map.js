@@ -382,18 +382,22 @@ input.addEventListener('input',() => {
 $('capture-form').addEventListener('submit',event => {
   event.preventDefault();
   const result = planCapture(input.value,state,target);
-  if (!result.entries.length) {
+  if (!result.entries.length && !result.linksAdded) {
     $('capture-error').textContent = 'Add at least one task with a name.';
     return;
   }
   state = result.draft;
-  selected = result.entries[0].id;
+  if (result.entries.length) selected = result.entries[0].id;
+  else if (target && result.graph.nodes.has(target)) selected = target;
   for (const parent of ancestors(selected,result.graph)) collapsed.delete(parent);
   search = '';
   $('search').value = '';
   focusBranch = false;
   capture.close();
-  persist(result.entries.length === 1 ? 'Task added under ' + result.graph.nodes.get(result.entries[0].parent).title + '.' : result.entries.length + ' tasks added to the map.',true);
+  const noteText = !result.entries.length ? 'Relation added.' :
+    result.entries.length === 1 ? 'Task added under ' + (result.graph.nodes.get(result.entries[0].parent)?.title ?? 'Inbox') + '.' :
+    result.entries.length + ' tasks added to the map.';
+  persist(noteText,true);
 });
 
 $('search').addEventListener('input',event => {

@@ -93,7 +93,7 @@ class MockNode {
     const match = node => {
       if (sel.startsWith('.')) return node.classList.contains(sel.slice(1));
       if (sel === '[data-section]') return Boolean(node.dataset.section);
-      if (sel === 'input' || sel === 'canvas') return node.tagName === sel.toUpperCase();
+      if (sel === 'input' || sel === 'canvas' || sel === 'select') return node.tagName === sel.toUpperCase();
       if (sel.startsWith('#')) return node.id === sel.slice(1);
       return false;
     };
@@ -186,6 +186,7 @@ const orgs = await mod('organizations.js');
 const details = await mod('event-details.js');
 const cap = await mod('capture.js');
 const stor = await mod('storage.js');
+const gpath = await mod('graph-path.js');
 
 for (const key of Object.keys(opp.programBriefs)) assert.ok(opp.programs.includes(key));
 for (const h of opp.hackathons) assert.ok(details.eventDetails[h.id], `Missing eventDetails for ${h.id}`);
@@ -246,6 +247,35 @@ assert.equal(plan.entries.find(e => e.task.title === 'Apply Tiny Tapeout').paren
 
 const linkOnly = cap.planCapture('[[Review report]]', fresh, 'atlas');
 assert.equal(linkOnly.linksAdded, 1);
+
+// 4b. Validate graph-path.js (Dijkstra shortest-path algorithm)
+const freshGraph = cap.makeGraph(fresh);
+const freshRelations = cap.getRelations(fresh, freshGraph);
+assert.equal(gpath.dijkstraShortestPath(freshGraph, freshRelations, 'niche-spar', 'missing-node').found, false);
+const aiPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'niche-spar', 'niche-anthropic-fellows');
+assert.equal(aiPath.found, true);
+assert.deepEqual(aiPath.path, ['niche-spar', 'niche-mats', 'niche-anthropic-fellows']);
+assert.equal(aiPath.hops, 2);
+const btcPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'social-4', 'niche-opensats');
+assert.equal(btcPath.found, true);
+assert.deepEqual(btcPath.path, ['social-4', 'social-17', 'niche-opensats']);
+const hopsPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'social-4', 'niche-opensats', {mode: 'hops'});
+assert.equal(hopsPath.totalCost, hopsPath.hops);
+// Completed prerequisite reduces total Dijkstra effort cost
+const doneState = structuredClone(fresh);
+doneState.tasks.push({id:'t-a',title:'Branch A',project:'Inbox',due:'',done:true,note:''});
+doneState.tasks.push({id:'t-b',title:'Branch B',project:'Inbox',due:'',done:false,note:''});
+doneState.tasks.push({id:'t-goal',title:'Goal Node',project:'Inbox',due:'',done:false,note:''});
+doneState.parents['t-a'] = 'inbox';
+doneState.parents['t-b'] = 'inbox';
+doneState.parents['t-goal'] = 'radar';
+doneState.refs['t-a'] = [{target:'t-goal',kind:'related',label:'Goal'}];
+doneState.refs['t-b'] = [{target:'t-goal',kind:'related',label:'Goal'}];
+const doneGraph = cap.makeGraph(doneState);
+const doneRels = cap.getRelations(doneState, doneGraph);
+const viaDone = gpath.dijkstraShortestPath(doneGraph, doneRels, 'inbox', 't-goal');
+assert.deepEqual(viaDone.path, ['inbox', 't-a', 't-goal']);
+assert.ok(gpath.recommendNextTargets(freshGraph, freshRelations, 'social-4', 3).length >= 1);
 
 // 5. Seed corrupt/legacy localStorage and execute dashboard.js across all routes & interactions
 localStorage.setItem('dayboard-opportunities-local-v1', JSON.stringify({focusIds:null,organizations:[{program:'Google Summer of Code',values:null}]}));
@@ -320,6 +350,14 @@ const {mountMap} = await mod('map.js');
 mountMap(document);
 assert.ok(idMap.get('tree').children.length > 0);
 assert.ok(idMap.get('nodes').children.length > 100);
+const pathBar = rootDoc.querySelector('.pathfinder-bar');
+assert.ok(pathBar, 'Missing Dijkstra pathfinder bar in map.js');
+const pathSelects = pathBar.querySelectorAll('select');
+pathSelects[0].value = 'niche-spar';
+pathSelects[1].value = 'niche-anthropic-fellows';
+pathBar.querySelector('.path-run').listeners.get('click')[0]();
+assert.ok(pathBar.querySelector('.path-stat')?.textContent.includes('2 hops'), 'Dijkstra path summary missing expected 2 hops');
+assert.equal(rootDoc.querySelectorAll('.path-node').length, 3);
 
 // 7. Verify index.html & map.html local asset references and nav sections
 const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');

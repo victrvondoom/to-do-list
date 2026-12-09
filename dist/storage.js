@@ -121,8 +121,56 @@ function builtInGroups() {
   return groups;
 }
 
+function builtInRefs() {
+  return {
+    'social-8': [{label:'AWS Builder Center full account',target:'social-9',kind:'after'}],
+    'atlas-aws-community-builders': [{label:'Amplify Your Ideas Hackathon (AWS)',target:'social-8',kind:'after'}],
+    'atlas-aws-activate': [{label:'AWS Community Builders',target:'atlas-aws-community-builders',kind:'after'}],
+    'atlas-nvidia-inception': [{label:'AWS Activate',target:'atlas-aws-activate',kind:'related'}],
+    'atlas-github-campus-experts': [{label:'GitHub Student Developer Pack',target:'atlas-github-student-pack',kind:'after'}],
+    'atlas-vercel-oss': [{label:'GitHub Student Developer Pack',target:'atlas-github-student-pack',kind:'related'}],
+    'social-17': [{label:'Bitshala programs',target:'social-4',kind:'after'}],
+    'niche-opensats': [{label:'BOSS Challenge · Chaincode Bitcoin',target:'social-17',kind:'after'}],
+    'program-1': [{label:'BOSS Challenge · Chaincode Bitcoin',target:'social-17',kind:'after'}],
+    'niche-mats': [{label:'SPAR (Supervised Program for Alignment Research)',target:'niche-spar',kind:'after'}],
+    'niche-anthropic-fellows': [{label:'MATS (ML Alignment Theory Scholars)',target:'niche-mats',kind:'after'}],
+    'social-18': [{label:'SPAR (Supervised Program for Alignment Research)',target:'niche-spar',kind:'related'}],
+    'atlas-icpc': [{label:'DSA preparation',target:'dsa',kind:'after'}],
+    'atlas-meta-hacker-cup': [{label:'DSA preparation',target:'dsa',kind:'after'}],
+    'atlas-worldquant-iqc': [{label:'DSA preparation',target:'dsa',kind:'after'}],
+    'atlas-lfx-kernel-systems': [{label:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',target:'social-3',kind:'after'}],
+    'atlas-kubecon-cfp': [{label:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',target:'social-3',kind:'after'}],
+    'atlas-cncf-dankohn-travel': [{label:'KubeCon + CloudNativeCon CFP (CNCF)',target:'atlas-kubecon-cfp',kind:'after'}],
+    'niche-superteam-earn': [{label:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',target:'social-3',kind:'related'}],
+    'niche-google-patch-rewards': [{label:'picoCTF (CyLab Security Academy)',target:'atlas-picoctf',kind:'after'}],
+    'atlas-blackhat-scholarship': [{label:'picoCTF (CyLab Security Academy)',target:'atlas-picoctf',kind:'after'}],
+    'atlas-cantina-audits': [{label:'Sherlock Audit Contests',target:'atlas-sherlock-audits',kind:'related'}],
+    'atlas-shakti-riscv': [{label:'SHAKTI BSV (Bluespec RISC-V)',target:'social-15',kind:'related'}],
+    'atlas-tiny-tapeout': [{label:'Shakti Processor (IIT Madras / RISE)',target:'atlas-shakti-riscv',kind:'related'}],
+    'atlas-llvm-foundation': [{label:'Google Summer of Code',target:'program-0',kind:'related'}],
+    'atlas-julia-jsoc': [{label:'Google Summer of Code',target:'program-0',kind:'related'}],
+    'atlas-c4gt-dmp': [{label:'Google Summer of Code',target:'program-0',kind:'related'}],
+    'niche-mlh-spring-2027': [{label:'MLH Fellowship',target:'program-2',kind:'related'}],
+    'atlas-usenix-grants': [{label:'Hive Forensics (AI Agents / Knolo)',target:'social-12',kind:'related'}]
+  };
+}
+
+function mergeBuiltInRefs(existingRefs = {}) {
+  const merged = {...existingRefs};
+  for (const [fromId, defaults] of Object.entries(builtInRefs())) {
+    const current = Array.isArray(merged[fromId]) ? [...merged[fromId]] : [];
+    for (const ref of defaults) {
+      if (!current.some(item => item?.target === ref.target && item?.kind === ref.kind)) {
+        current.push({...ref});
+      }
+    }
+    merged[fromId] = current;
+  }
+  return merged;
+}
+
 export function defaultState() {
-  return {groups:builtInGroups(),tasks:[],parents:{},refs:{}};
+  return {groups:builtInGroups(),tasks:[],parents:{},refs:mergeBuiltInRefs({})};
 }
 
 export function readState() {
@@ -134,7 +182,7 @@ export function readState() {
     groups:Array.isArray(parsed.groups) ? parsed.groups : [],
     tasks:Array.isArray(parsed.tasks) ? parsed.tasks : [],
     parents:parsed.parents && typeof parsed.parents === 'object' ? parsed.parents : {},
-    refs:parsed.refs && typeof parsed.refs === 'object' ? parsed.refs : {}
+    refs:mergeBuiltInRefs(parsed.refs && typeof parsed.refs === 'object' ? parsed.refs : {})
   };
   const managed = builtInGroups();
   const byId = new Map(managed.map(node=>[node.id,node]));

@@ -1,5 +1,6 @@
 import {defaultState, isStateChange, readState, writeState} from './storage.js';
 import {ancestors, getRelations, makeGraph, normalize, planCapture} from './capture.js';
+import {dijkstraShortestPath, recommendNextTargets} from './graph-path.js';
 
 export function mountMap(container = document, {onOpenSection} = {}) {
   const $ = id => container === document ? document.getElementById(id) : container.querySelector('#' + CSS.escape(id));
@@ -21,6 +22,107 @@ export function mountMap(container = document, {onOpenSection} = {}) {
   let view = {x:0,y:0,scale:1};
   let drag = null;
   const collapsed = new Set();
+  let pathStart = null;
+  let pathGoal = null;
+  let pathMode = 'weighted';
+  let activePath = null;
+
+  const pathBar = element('div','','pathfinder-bar');
+  const pathTitle = element('span','Dijkstra Route','pathfinder-label');
+  const pathStartSelect = document.createElement('select');
+  pathStartSelect.setAttribute('aria-label','Dijkstra start node');
+  const pathGoalSelect = document.createElement('select');
+  pathGoalSelect.setAttribute('aria-label','Dijkstra target node');
+  const pathModeSelect = document.createElement('select');
+  pathModeSelect.setAttribute('aria-label','Dijkstra weight mode');
+  for (const [val,label] of [['weighted','Weighted effort'],['hops','Fewest hops']]) {
+    const opt = element('option',label);
+    opt.value = val;
+    pathModeSelect.append(opt);
+  }
+  pathModeSelect.value = pathMode;
+  const runPathBtn = button('Find path',() => solvePath(pathStartSelect.value,pathGoalSelect.value),'quiet path-run');
+  const clearPathBtn = button('Clear',() => {
+    activePath = null;
+    pathGoal = null;
+    renderPathSummary();
+    renderMap(getMatches());
+    draw();
+  },'quiet');
+  const pathSummary = element('div','','path-summary');
+  pathSummary.setAttribute('aria-live','polite');
+  const pathControls = element('div','','pathfinder-controls');
+  pathControls.append(pathTitle,pathStartSelect,document.createTextNode('→'),pathGoalSelect,pathModeSelect,runPathBtn,clearPathBtn);
+  pathBar.append(pathControls,pathSummary);
+  if (viewport.parentNode) viewport.parentNode.insertBefore(pathBar,viewport);
+
+  function solvePath(fromId,toId) {
+    pathStart = fromId || 'root';
+    pathGoal = toId || selected;
+    pathStartSelect.value = pathStart;
+    pathGoalSelect.value = pathGoal;
+    activePath = dijkstraShortestPath(graph,relations,pathStart,pathGoal,{mode:pathMode});
+    if (activePath.found) {
+      for (const id of activePath.path) {
+        for (const parent of ancestors(id,graph)) collapsed.delete(parent);
+      }
+      renderTree(getMatches());
+    }
+    renderPathSummary();
+    renderMap(getMatches());
+    draw();
+  }
+
+  function renderPathSummary() {
+    pathSummary.replaceChildren();
+    if (!activePath) {
+      pathSummary.append(element('span','Pick Start & Target or click a node to solve lowest-cost path with Dijkstra.','path-hint'));
+      return;
+    }
+    if (!activePath.found) {
+      pathSummary.append(element('span',activePath.reason || 'No route found.','path-hint'));
+      return;
+    }
+    const meta = element('span',`Dijkstra (${pathMode === 'hops' ? 'hops' : 'weighted'}): ${activePath.hops} hops · cost ${activePath.totalCost}`,'path-stat');
+    pathSummary.append(meta);
+    for (const [idx,id] of activePath.path.entries()) {
+      const n = graph.nodes.get(id);
+      if (!n) continue;
+      if (idx > 0) {
+        const st = activePath.steps[idx - 1];
+        pathSummary.append(element('span',`─(${st.weight} · ${st.kind})→`,'path-edge-tag'));
+      }
+      const stepBtn = button(`${idx + 1}. ${n.title}`,() => select(id,true),'path-step');
+      pathSummary.append(stepBtn);
+    }
+  }
+
+  function syncPathSelectors() {
+    const prevStart = pathStart ?? (graph.nodes.has(pathStartSelect.value) ? pathStartSelect.value : 'root');
+    const prevGoal = pathGoal ?? (graph.nodes.has(pathGoalSelect.value) ? pathGoalSelect.value : selected);
+    const items = [...graph.nodes.values()].sort((a,b) => {
+      if (a.id === 'root') return -1;
+      if (b.id === 'root') return 1;
+      return a.title.localeCompare(b.title);
+    });
+    const fillSelect = (sel,chosen) => {
+      sel.replaceChildren();
+      for (const node of items) {
+        const opt = element('option',node.title);
+        opt.value = node.id;
+        sel.append(opt);
+      }
+      sel.value = graph.nodes.has(chosen) ? chosen : 'root';
+    };
+    fillSelect(pathStartSelect,prevStart);
+    fillSelect(pathGoalSelect,prevGoal);
+  }
+
+  pathModeSelect.addEventListener('change',() => {
+    pathMode = pathModeSelect.value === 'hops' ? 'hops' : 'weighted';
+    if (activePath?.found) solvePath(activePath.startId,activePath.goalId);
+    else renderDetails();
+  });
 
   try { state = readState(); }
   catch {
@@ -150,25 +252,60 @@ export function mountMap(container = document, {onOpenSection} = {}) {
     }
     for (const node of graph.nodes.values()) if (node.parent) wire(node.parent,node.id,false);
     for (const edge of relations) if (edge.to) wire(edge.from,edge.to,true);
+    if (activePath?.found && activePath.steps.length) {
+      context.strokeStyle = '#fbbf24';
+      context.fillStyle = '#fbbf24';
+      context.lineWidth = 3.2 / view.scale;
+      context.setLineDash([]);
+      for (const step of activePath.steps) {
+        const a = points.get(step.from);
+        const b = points.get(step.to);
+        if (!a || !b) continue;
+        const curved = step.kind === 'related' || step.kind === 'unlock';
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const cx = (a.x + b.x) / 2 + dy * .22;
+        const cy = (a.y + b.y) / 2 - dx * .22;
+        context.beginPath();
+        context.moveTo(a.x,a.y);
+        if (curved) context.quadraticCurveTo(cx,cy,b.x,b.y);
+        else context.lineTo(b.x,b.y);
+        context.stroke();
+        const tx = curved ? .25 * a.x + .5 * cx + .25 * b.x : (a.x + b.x) / 2;
+        const ty = curved ? .25 * a.y + .5 * cy + .25 * b.y : (a.y + b.y) / 2;
+        const ang = curved ? Math.atan2(b.y - cy,b.x - cx) : Math.atan2(dy,dx);
+        const r = 6 / view.scale;
+        context.beginPath();
+        context.moveTo(tx + Math.cos(ang) * r,ty + Math.sin(ang) * r);
+        context.lineTo(tx + Math.cos(ang + 2.45) * r,ty + Math.sin(ang + 2.45) * r);
+        context.lineTo(tx + Math.cos(ang - 2.45) * r,ty + Math.sin(ang - 2.45) * r);
+        context.fill();
+      }
+    }
   }
 
   function renderMap(matches) {
     const active = document.activeElement?.dataset.mapNode;
+    const pathIndex = new Map((activePath?.found ? activePath.path : []).map((id,idx) => [id,idx + 1]));
+    const hasPath = pathIndex.size > 0;
     const fragment = document.createDocumentFragment();
     for (const [id,point] of points) {
       const node = graph.nodes.get(id);
       const item = button('',() => select(id,false),'node ' + node.type);
+      const stepNum = pathIndex.get(id);
       item.classList.toggle('selected',id === selected);
       item.classList.toggle('complete',Boolean(node.done));
+      item.classList.toggle('path-node',Boolean(stepNum));
       item.classList.toggle('match',Boolean(search && matches.has(id)));
-      item.classList.toggle('dim',Boolean(search && !matches.has(id) && id !== selected));
+      item.classList.toggle('dim',Boolean((search && !matches.has(id) && id !== selected) || (hasPath && !search && !stepNum && id !== selected)));
       item.dataset.mapNode = id;
+      if (stepNum) item.dataset.pathStep = String(stepNum);
       item.setAttribute('aria-pressed',String(id === selected));
-      item.setAttribute('aria-label',node.title + (node.done ? ', completed' : ''));
+      item.setAttribute('aria-label',node.title + (stepNum ? `, path step ${stepNum}` : '') + (node.done ? ', completed' : ''));
       item.title = node.title;
       item.style.left = point.x + 'px';
       item.style.top = point.y + 'px';
-      const dot = element('span',node.done ? '✓' : node.type === 'root' ? '◇' : '','node-dot');
+      const dot = element('span',stepNum ? String(stepNum) : node.done ? '✓' : node.type === 'root' ? '◇' : '','node-dot');
       dot.setAttribute('aria-hidden','true');
       item.append(dot,element('span',node.title,'node-label'));
       fragment.append(item);
@@ -328,6 +465,30 @@ export function mountMap(container = document, {onOpenSection} = {}) {
       }
       fragments.push(box);
     }
+    if (node.id !== 'root') {
+      const pathActions = element('div','','detail-edit-actions');
+      pathActions.append(
+        button('Dijkstra: Set Start',() => {
+          pathStart = node.id;
+          pathStartSelect.value = node.id;
+          if (pathGoal && pathGoal !== node.id) solvePath(node.id,pathGoal);
+          else renderDetails();
+        },'quiet'),
+        button('Shortest Path Here',() => solvePath(pathStart || 'root',node.id),'quiet path-run')
+      );
+      fragments.push(pathActions);
+    }
+    const recommendations = recommendNextTargets(graph,relations,node.id,4,{mode:pathMode});
+    if (recommendations.length) {
+      fragments.push(element('h4','Closest next targets (Dijkstra)'));
+      const recLinks = element('div','','links');
+      for (const rec of recommendations) {
+        const recBtn = button(rec.title,() => { solvePath(node.id,rec.id); select(rec.id,true); });
+        recBtn.append(element('small',`cost ${rec.cost} · via ${rec.viaKind}`));
+        recLinks.append(recBtn);
+      }
+      fragments.push(recLinks);
+    }
     if (node.url) {
       if (onOpenSection) {
         fragments.push(button('Open dashboard section',() => onOpenSection(node.url),'quiet detail-action'));
@@ -345,9 +506,14 @@ export function mountMap(container = document, {onOpenSection} = {}) {
     graph = makeGraph(state);
     if (!graph.nodes.has(selected)) selected = 'root';
     relations = getRelations(state,graph);
+    syncPathSelectors();
+    if (activePath?.found) {
+      activePath = dijkstraShortestPath(graph,relations,activePath.startId,activePath.goalId,{mode:pathMode});
+    }
     points = layout();
     const matches = getMatches();
     renderTree(matches);
+    renderPathSummary();
     renderMap(matches);
     renderDetails();
     $('focus').setAttribute('aria-pressed',String(focusBranch));

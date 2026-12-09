@@ -739,7 +739,20 @@ dialog p{color:var(--muted)}
 .embedded-map-shell .node.root .node-dot{width:42px;height:42px;background:radial-gradient(circle at 30% 30%,#ffffff,#c9afff);border-color:#fff;box-shadow:0 0 36px rgba(185,140,255,.75);font-size:1.2rem}
 .embedded-map-shell .node.complete .node-dot{background:radial-gradient(circle at 30% 30%,#a9f3de,#5ec8ac);border-color:#cbf8eb}
 .embedded-map-shell .node.selected .node-dot{outline:2px solid #f9f0ff;outline-offset:4px}
+.embedded-map-shell .node.path-node .node-dot{background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b);border-color:#fffbeb;box-shadow:0 0 22px rgba(251,191,36,.85);color:#1d1302;font-size:.74rem}
+.embedded-map-shell .node.path-node .node-label{border-color:rgba(251,191,36,.65);background:rgba(43,31,13,.95);color:#fef3c7}
 .embedded-map-shell .node.dim{opacity:.22}
+.embedded-map-shell .pathfinder-bar{padding:8px 11px;border-bottom:1px solid var(--border);background:rgba(21,18,34,.92);display:grid;gap:6px}
+.embedded-map-shell .pathfinder-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem}
+.embedded-map-shell .pathfinder-label{font-weight:700;color:#fde68a;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.embedded-map-shell .pathfinder-controls select{max-width:170px;padding:4px 8px;font-size:.76rem;border-radius:8px;background:#131020;color:#fff;border-color:#3a3154}
+.embedded-map-shell .quiet.path-run{background:#3e2f12;border-color:#b78323;color:#fef3c7}
+.embedded-map-shell .quiet.path-run:hover{background:#5c4416;border-color:#eab308}
+.embedded-map-shell .path-summary{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:.76rem}
+.embedded-map-shell .path-hint{color:var(--muted-dark)}
+.embedded-map-shell .path-stat{color:#a7f3d0;font-weight:700;margin-right:4px}
+.embedded-map-shell .path-edge-tag{color:#fbbf24;font-family:var(--mono);font-size:.71rem}
+.embedded-map-shell .path-step{padding:3px 8px;border-radius:999px;border:1px solid #59441d;background:#291f0c;color:#fef3c7;font-size:.74rem;box-shadow:none}
 .embedded-map-shell .map-footer{border-top:1px solid var(--border);min-height:42px;padding:6px 11px;display:flex;align-items:center;justify-content:space-between;gap:7px;background:#191629}
 .embedded-map-shell .legend,.embedded-map-shell .zoom{display:flex;gap:7px;align-items:center;font-size:.75rem;color:var(--muted-dark)}
 .embedded-map-shell .legend i{display:inline-block;width:14px;border-top:2px solid var(--tree)}

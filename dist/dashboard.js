@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs} from './opportunities.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
 import {eventDetails} from './event-details.js';
@@ -644,6 +644,17 @@ function showOpen(openId,organizationId) {
       box.id = 'program-' + index;
       box.open = query ? visibleCount > 0 : (box.id === openId || (!openId && (featured.length > 0 || curated.length > 0 || rows.length > 0)));
       if (program === 'Summer of Bitcoin') box.append(link('Organization, project and repository history',sobRoute));
+      const brief = programBriefs[program];
+      if (brief) {
+        const card = element('div','','program-brief');
+        card.append(
+          element('p',brief.summary),
+          element('p','Schedule: ' + brief.schedule,'meta'),
+          element('p','Eligibility: ' + brief.eligibility,'meta'),
+          linkList(brief.links)
+        );
+        box.append(card);
+      }
       box.append(table(organizationHeaders,[
         ...visibleFeatured.map(org=>organizationRow(org,index)),
         ...visibleCurated.map(curatedOrganizationRow),

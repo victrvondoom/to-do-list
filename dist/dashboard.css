@@ -387,6 +387,9 @@ tbody tr:last-child>*{border-bottom:0}
   transition:border-color .15s ease;
 }
 .subbox[open]{background:#fff;border-color:#d4dcf0}
+.program-brief{margin:8px 0 10px;padding:11px 13px;border-radius:10px;background:linear-gradient(135deg,#f6f3ff 0%,#f0f6ff 100%);border:1px solid #dfd7f7;display:grid;gap:5px}
+.program-brief p{margin:0;color:var(--ink)}
+.program-brief .meta{margin-top:0;color:var(--muted)}
 .subbox summary{font-size:.94rem;font-weight:750;cursor:pointer}
 .subbox h3{margin:2px 0;font-size:1.04rem}
 .subbox form{margin-top:10px;display:grid;gap:8px;align-items:start}

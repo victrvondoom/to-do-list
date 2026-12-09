@@ -30,7 +30,8 @@ export const twitterLinkedinPrograms = [
 ];
 
 export const nicheProPrograms = [
-  {id:'mlh-spring-2027',title:'MLH Fellowship (Spring 2027)',domain:'Fellowship',funding:'Paid educational stipend · 12 wks (~20 hrs/wk remote)',deadline:'2027-01-04',url:'https://fellowship.mlh.io/',strategy:'Apply before Jan 4, 2027 with 1–2 solid open-source PRs and a clear project showcase.'},
+  {id:'mlh-spring-2027',title:'MLH Fellowship (Spring 2027)',domain:'Fellowship',funding:'$1,000–$5,000 educational stipend · 12 wks (~20 hrs/wk remote)',deadline:'2027-01-04',url:'https://fellowship.mlh.io/',strategy:'Apply before Jan 4, 2027 (Spring batch Jan 25 – Apr 16); prior MLH Hackathon / Global Hack Week + clean GitHub code sample recommended.'},
+  {id:'outreachy-may-2027',title:'Outreachy (May – Aug 2027 Cohort Prep)',domain:'Fellowship',funding:'$7,000 USD total ($3k + $4k) · 30 hrs/wk remote',deadline:'2027-02-01',url:'https://www.outreachy.org/apply/',strategy:'Dec 2026–Mar 2027 batch is underway; May 2027 community sign-ups run Jan–Feb 2027 and initial apps typically open Feb 2027.'},
   {id:'nlnet-ngi0',title:'NLnet / NGI Zero Grants',domain:'Systems & Infra',funding:'EU-backed R&D grants for open internet & FOSS',url:'https://nlnet.nl/',strategy:'Write a concrete milestone proposal for systems, Mesa/graphics, privacy, or protocol work.'},
   {id:'sovereign-tech-fund',title:'Sovereign Tech Fund (STF)',domain:'Systems & Infra',funding:'Public-interest grants & fellowships for critical FOSS',url:'https://sovereigntechfund.de/',strategy:'Target security hardening, testing, or maintenance milestones on foundational infrastructure.'},
   {id:'rust-fellowship',title:'Rust Foundation Fellowships',domain:'Systems & Infra',funding:'6–12 mo fellowship (~$1,000/mo + travel/training)',url:'https://rustfoundation.org/',strategy:'Land consistent contributions in rustc, Cargo, or an official Rust working group first.'},
@@ -54,6 +55,28 @@ export const proReadinessChecklist = [
   'Use public community channels (CNCF Slack, Discord, Study Groups) instead of cold DMs when prohibited',
   'Track every submission, mentor reply, and status update weekly and export JSON/CSV backups'
 ];
+
+export const programBriefs = {
+  'MLH Fellowship':{
+    summary:'12-week remote internship alternative in ~10-person Pods across Open Source, Software Engineering / Externship, SRE, and Web3 tracks (~20 hrs/wk, $1,000–$5,000 educational stipend).',
+    schedule:'Spring 2027 deadline: Jan 4, 2027 (Batch: Jan 25 – Apr 16, 2027) · Summer: Jun–Aug (apps Feb–Apr) · Fall: Sep–Dec (apps Jun–Aug)',
+    eligibility:'18+, non-embargoed countries, proficient coding sample on GitHub, and prior MLH Hackathon or Global Hack Week participation.',
+    links:[
+      {label:'fellowship.mlh.io',url:'https://fellowship.mlh.io/'},
+      {label:'github.com/MLH-Fellowship',url:'https://github.com/MLH-Fellowship'}
+    ]
+  },
+  'Outreachy':{
+    summary:'Paid 12-week remote FOSS & open-science internships ($7,000 USD total: $3,000 after Feedback #1 + $4,000 after Feedback #3; 30 hrs/wk).',
+    schedule:'Dec 2026–Mar 2027 cohort active (Dec 7 – Mar 8). Next May–Aug 2027 cohort: community sign-ups Jan–Feb 2027, project submissions Mar 2027, initial apps typically open Feb 2027.',
+    eligibility:'Initial eligibility screening → Contribution period (small mentor-guided tasks/PRs) → Final project application.',
+    links:[
+      {label:'outreachy.org',url:'https://www.outreachy.org/'},
+      {label:'Apply guide',url:'https://www.outreachy.org/apply/'},
+      {label:'Communities',url:'https://www.outreachy.org/communities/'}
+    ]
+  }
+};
 
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});
 const devpost = (id,title,slug,submit,extra = {}) =>

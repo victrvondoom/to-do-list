@@ -178,4 +178,33 @@ const sobOrganizations = [
   ...(notes ? {notes} : {})
 }));
 
-export const programOrganizations = [...gsocOrganizations,...lfxOrganizations,...sobOrganizations];
+const mlhOrganizations = [
+  ['MLH Fellowship (@MLH-Fellowship)','https://github.com/MLH-Fellowship','Official MLH Fellowship pods, orientation templates & cohort projects · Spring 2027 deadline Jan 4, 2027'],
+  ['GitHub (Externship & Docs)','https://github.com/github','GitHub Externship Track & open-source documentation/tooling'],
+  ['Meta Open Source','https://github.com/facebook','Meta-sponsored Open Source Track cohorts'],
+  ['Solana Labs','https://github.com/solana-labs','Web3 Engineering pods & Solana orientation projects'],
+  ['FastAPI','https://github.com/fastapi/fastapi','Open Source Track Python backend ecosystem'],
+  ['Next.js (Vercel)','https://github.com/vercel/next.js','Open Source Track full-stack React framework ecosystem']
+].map(([name,repositories,notes]) => orgEntry('MLH Fellowship',name,repositories,{
+  profileLabel:'MLH Fellowship',
+  notes
+}));
+
+const outreachyOrganizations = [
+  ['Outreachy Platform (outreachy/website)','https://github.com/outreachy/website','Outreachy portal codebase (Python/Django) · $7,000 USD stipend (30 hrs/wk)'],
+  ['The Rust Project','https://github.com/rust-lang','Participating Outreachy community (rustc, Cargo & core tools)'],
+  ['Servo','https://github.com/servo/servo','Rust web browser engine (Linux Foundation Europe)'],
+  ['CNCF OpenTelemetry','https://github.com/open-telemetry','Cloud-native observability SDKs & tooling'],
+  ['GNOME','https://github.com/GNOME','Desktop environment & GTK ecosystem'],
+  ['OCaml','https://github.com/ocaml','Functional systems language & compiler tooling'],
+  ['Git','https://github.com/git/git','Version control core (participating Outreachy community)'],
+  ['Wikimedia Foundation','https://github.com/wikimedia','Open knowledge platforms & MediaWiki'],
+  ['Apache Software Foundation','https://github.com/apache','Multi-project FOSS umbrella'],
+  ['Wagtail','https://github.com/wagtail/wagtail','Python/Django CMS (historical Outreachy participant)'],
+  ['Outreachy Communities Directory','https://www.outreachy.org/communities/','Browse Bioconductor, Debian, Linux Kernel, OpenStack & May 2027 communities (sign-ups Jan–Feb)']
+].map(([name,repositories,notes]) => orgEntry('Outreachy',name,repositories,{
+  profileLabel:'Outreachy',
+  notes
+}));
+
+export const programOrganizations = [...gsocOrganizations,...lfxOrganizations,...sobOrganizations,...mlhOrganizations,...outreachyOrganizations];

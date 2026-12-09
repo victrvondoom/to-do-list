@@ -72,9 +72,21 @@ function deadlineTime(value) {
 export function nextAction(event) {
   return event.apply ?? event.submit;
 }
-export function eventRows(now = Date.now()) {
+export function formatCountdown(value, now = Date.now()) {
+  if (!value) return '';
+  const diff = deadlineTime(value) - now;
+  if (diff <= 0) return 'Deadline passed';
+  const totalMinutes = Math.floor(diff / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return days + 'd ' + hours + 'h left';
+  if (hours > 0) return hours + 'h ' + minutes + 'm left';
+  return Math.max(1,minutes) + 'm left';
+}
+export function eventRows(now = Date.now(), extraHackathons = []) {
   const order = {upcoming:0,review:1,closed:2};
-  const rows = hackathons.map(event => {
+  const rows = [...hackathons,...extraHackathons].map(event => {
     const action = nextAction(event);
     const status = event.review || !action ? 'review' : deadlineTime(action) >= now ? 'upcoming' : 'closed';
     return {...event,action:action ?? event.reported,status};

@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, programs, juspay, twitterLinkedinPrograms} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms} from './opportunities.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
 import {eventDetails} from './event-details.js';
@@ -15,9 +15,18 @@ const sections = [
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'dayboard-opportunities-local-v1';
-let local = {organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],twitterLinkedin:[]};
-try { local = {...local,...JSON.parse(localStorage.getItem(storageKey) ?? '{}')}; }
-catch { /* The public dashboard still works when local storage is unavailable. */ }
+const defaultLocal = () => ({
+  organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],
+  twitterLinkedin:[],twitterLinkedinStatus:{},customHackathons:[],hackathonProgress:{},
+  orgStatus:{},bugBounties:[],bugStatus:{}
+});
+let local = defaultLocal();
+function loadLocal() {
+  local = defaultLocal();
+  try { local = {...local,...JSON.parse(localStorage.getItem(storageKey) ?? '{}')}; }
+  catch { /* The public dashboard still works when local storage is unavailable. */ }
+}
+loadLocal();
 let active = '';
 let message = '';
 
@@ -66,6 +75,42 @@ function linkList(items) {
 function store() {
   try { localStorage.setItem(storageKey,JSON.stringify(local)); message = ''; }
   catch { message = 'Browser storage is unavailable. These entries are temporary.'; }
+  updateOverview();
+}
+function autoLink(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return '—';
+  if (/^https?:\/\/\S+$/i.test(text)) return link(linkLabel(text),text);
+  const parts = text.split(/\s+/).filter(Boolean);
+  if (parts.length > 1 && parts.every(part => /^https?:\/\//i.test(part))) {
+    return linkList(parts.map(url => ({label:linkLabel(url),url})));
+  }
+  return text;
+}
+function statusSelect(label,options,current,onChange) {
+  const select = document.createElement('select');
+  select.className = 'inline-select';
+  select.setAttribute('aria-label',label);
+  for (const [value,text] of options) {
+    const option = element('option',text);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = options.some(([value]) => value === current) ? current : options[0][0];
+  select.addEventListener('change',() => {
+    onChange(select.value);
+    store();
+  });
+  return select;
+}
+function removeButton(label,onRemove) {
+  const btn = button('Remove',() => {
+    onRemove();
+    store();
+  });
+  btn.className = 'danger-quiet';
+  btn.setAttribute('aria-label',label);
+  return btn;
 }
 function table(headers,rows,empty = 'No entries yet.') {
   const wrapper = element('div','','scroll');
@@ -131,16 +176,19 @@ function csv(filename,rows) {
   download(filename,'text/csv;charset=utf-8','\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n'));
 }
 
-const events = eventRows();
+const getEvents = (now = Date.now()) => eventRows(now,local.customHackathons);
+const getEventDetails = event => eventDetails[event.id] ?? {
+  pool:event.pool || 'Not specified',tracks:event.tracks ?? [],awards:event.awards ?? [],schedule:event.schedule ?? [],links:event.links ?? []
+};
 const searchAliases = {
   neo4j:'Related to Neo4j',qnx:'QNX Buildathon',hetic:'Agents for Founders Challenge',arbiter:'ArbiterX V1',
   codegeist:'CodeGist Atlassian',slay:'SlayX',twilio:'Twilio YC Hackathon',aicd:'ACD Global Hackathon',
   hackz:'Hack KZ Anna University Unstop',aadhaar:'IDathon UIDAI',contextcon:'Context Con HackerEarth'
 };
-const eventGroup = event => event.platform === 'Devpost' ? 'devpost' : event.platform === 'HackCulture' ? 'hackculture' : 'college';
+const eventGroup = event => event.platform === 'Devpost' ? 'devpost' : event.platform === 'HackCulture' ? 'hackculture' : event.custom ? 'custom' : 'college';
 
 function eventDrawer(event) {
-  const evidence = eventDetails[event.id];
+  const evidence = getEventDetails(event);
   const drawer = element('section','','event-drawer');
   drawer.id = 'event-detail-' + event.id;
   drawer.setAttribute('aria-label',event.title + ' details');
@@ -168,8 +216,16 @@ function eventDrawer(event) {
 }
 
 function showHackathons(openEvent) {
-  const intro = element('p','All 21 from your list · 10 Devpost · 1 HackCulture · 10 college email and other listings. Expand any row for schedules, prizes and tracks.');
-  const explanation = element('p','The queue uses the earliest confirmed cutoff in India time. Conflicting and unverified cutoffs are listed separately from confirmed deadlines.');
+  const panel = $('content');
+  if (message) panel.append(element('p',message,'form-alert'));
+  const allEvents = getEvents();
+  const groupCounts = {devpost:0,hackculture:0,college:0,custom:0};
+  for (const row of allEvents) groupCounts[eventGroup(row)]++;
+  const intro = element('p',
+    'All ' + allEvents.length + ' listed · ' + groupCounts.devpost + ' Devpost · ' + groupCounts.hackculture + ' HackCulture · ' +
+    groupCounts.college + ' college & other' + (groupCounts.custom ? ' · ' + groupCounts.custom + ' custom' : '') + '. Expand any row for schedules, prizes and tracks.'
+  );
+  const explanation = element('p','The queue dynamically ranks confirmed cutoffs in India time and lets you track progress or add custom hackathons in this browser.');
   const filters = element('div','','toolbar');
   const search = element('input');
   search.type = 'search';
@@ -184,12 +240,19 @@ function showHackathons(openEvent) {
   }
   const group = document.createElement('select');
   group.setAttribute('aria-label','Filter by source group');
-  for (const [value,label] of [['all','All sources'],['devpost','Devpost (10)'],['hackculture','HackCulture (1)'],['college','College email and other (10)']]) {
+  const sourceChoices = [
+    ['all','All sources (' + allEvents.length + ')'],
+    ['devpost','Devpost (' + groupCounts.devpost + ')'],
+    ['hackculture','HackCulture (' + groupCounts.hackculture + ')'],
+    ['college','College email and other (' + groupCounts.college + ')'],
+    ...(groupCounts.custom ? [['custom','Custom (' + groupCounts.custom + ')']] : [])
+  ];
+  for (const [value,label] of sourceChoices) {
     const option = element('option',label);
     option.value = value;
     group.append(option);
   }
-  let selected = events.some(row=>row.id===openEvent) ? openEvent : null;
+  let selected = allEvents.some(row=>row.id===openEvent) ? openEvent : null;
   const count = element('span','','meta');
   const devpost = link('Browse Devpost','https://devpost.com/hackathons');
   devpost.className = 'brand-label';
@@ -198,13 +261,13 @@ function showHackathons(openEvent) {
   const body = element('div');
   function visible() {
     const query = search.value.toLowerCase().trim();
-    return events.filter(row => (select.value === 'all' || select.value === row.status) && (group.value === 'all' || group.value === eventGroup(row)) &&
-      [row.title,row.platform,row.note,searchAliases[row.id]].filter(Boolean).join(' ').toLowerCase().includes(query));
+    return allEvents.filter(row => (select.value === 'all' || select.value === row.status) && (group.value === 'all' || group.value === eventGroup(row)) &&
+      [row.title,row.platform,row.note,local.hackathonProgress[row.id],searchAliases[row.id]].filter(Boolean).join(' ').toLowerCase().includes(query));
   }
   function renderRows() {
     const rows = visible();
-    count.textContent = rows.length + ' of ' + events.length + ' events';
-    const grid = table(['Priority','Hackathon','Next cutoff (IST)','Submission (IST)','Status','Source'],rows.map(row => {
+    count.textContent = rows.length + ' of ' + allEvents.length + ' events';
+    const grid = table(['Priority','Hackathon','Next cutoff (IST)','Submission (IST)','Status','Progress','Source'],rows.map(row => {
       const title = element('div');
       const expand = button(row.title,() => {
         selected = selected === row.id ? null : row.id;
@@ -224,17 +287,35 @@ function showHackathons(openEvent) {
       title.append(platform);
       if (row.note) title.append(element('span',row.note,'meta'));
       const cutoff = element('div',displayDate(row.action),'deadline');
-      if (row.action) cutoff.append(element('span',row.apply ? 'Registration / application' : row.review ? 'Reported date' : 'Submission','meta'));
+      if (row.action) {
+        const sub = row.apply ? 'Registration / application' : row.review ? 'Reported date' : 'Submission';
+        const left = row.status === 'upcoming' ? formatCountdown(row.action) : '';
+        cutoff.append(element('span',left ? sub + ' · ' + left : sub,'meta'));
+      }
+      const progress = statusSelect('Progress for ' + row.title,[
+        ['not-started','Not started'],['registered','Registered'],['submitted','Submitted'],['skipped','Skipped']
+      ],local.hackathonProgress[row.id] ?? 'not-started',value => {
+        local.hackathonProgress[row.id] = value;
+      });
+      const actions = element('div','','row-actions');
+      actions.append(row.source ? link(row.sourceLabel ?? 'Event page',row.source) : document.createTextNode('—'));
+      if (row.custom) {
+        actions.append(removeButton('Remove ' + row.title,() => {
+          local.customHackathons = local.customHackathons.filter(item => item.id !== row.id);
+          delete local.hackathonProgress[row.id];
+          render('hackathons');
+        }));
+      }
       return [row.rank ?? '—',title,cutoff,element('span',displayDate(row.submit),'deadline'),
         element('span',row.status === 'upcoming' ? 'Upcoming' : row.status === 'closed' ? 'Closed' : 'Verify','pill ' + row.status),
-        row.source ? link(row.sourceLabel ?? 'Event page',row.source) : '—'];
+        progress,actions];
     }), 'No events match these filters.');
     if (selected) {
       const event = rows.find(row=>row.id===selected);
       if (event) {
         const drawerRow = element('tr','','event-expansion');
         const cell = element('td');
-        cell.colSpan = 6;
+        cell.colSpan = 7;
         cell.append(eventDrawer(event));
         drawerRow.append(cell);
         const toggle = grid.querySelector('#event-toggle-' + CSS.escape(selected));
@@ -248,14 +329,25 @@ function showHackathons(openEvent) {
   select.addEventListener('change',renderRows);
   group.addEventListener('change',renderRows);
   renderRows();
-  $('content').append(sectionHead('Hackathons',button('Download CSV',() => csv('dayboard-hackathons.csv',[
-    ['Priority','Hackathon','Platform','Next cutoff (IST)','Submission (IST)','Status','Prize pool','Tracks','Awards','Schedule','Notes','Source'],
+  panel.append(sectionHead('Hackathons',button('Download CSV',() => csv('dayboard-hackathons.csv',[
+    ['Priority','Hackathon','Platform','Next cutoff (IST)','Submission (IST)','Status','Progress','Prize pool','Tracks','Awards','Schedule','Notes','Source'],
     ...visible().map(row => {
-      const details = eventDetails[row.id];
-      return [row.rank,row.title,row.platform,displayDate(row.action),displayDate(row.submit),row.status,details.pool,
+      const details = getEventDetails(row);
+      return [row.rank,row.title,row.platform,displayDate(row.action),displayDate(row.submit),row.status,local.hackathonProgress[row.id] ?? 'not-started',details.pool,
         details.tracks.join(' | '),details.awards.map(pair=>pair.join(': ')).join(' | '),details.schedule.map(pair=>pair.join(': ')).join(' | '),row.note,row.source];
     })
   ]))),intro,explanation,filters,body);
+  addForm(panel,'Add hackathons in plain text','Title | Platform | YYYY-MM-DD | https://... | Notes',lines => {
+    const parsed = lines.map(line => line.split('|').map(value => value.trim()));
+    const validDate = value => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value);
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 5 || !validDate(parts[2]) || (parts[3] && !/^https?:\/\//.test(parts[3])))) {
+      return 'Use: Title | Platform | YYYY-MM-DD | https://link | Notes (date and URL optional).';
+    }
+    local.customHackathons.push(...parsed.map(([title,platform = 'Custom',submit = '',source = '',note = '']) => ({
+      id:'custom-' + crypto.randomUUID(),title,platform:platform || 'Custom',source:source || undefined,
+      submit:submit || undefined,review:!submit,note,custom:true
+    })));
+  },() => render('hackathons'));
   if (selected) requestAnimationFrame(()=>document.getElementById('event-toggle-' + selected)?.scrollIntoView({block:'center'}));
 }
 function addForm(parent,label,placeholder,save,onSaved = () => render(active,parent.id)) {
@@ -282,17 +374,24 @@ function addForm(parent,label,placeholder,save,onSaved = () => render(active,par
   });
   parent.append(form);
 }
-const organizationHeaders = ['Organization','Repository','Maintainers','Members','Profile','Contact details','Notes'];
+const organizationHeaders = ['Organization','Repository','Maintainers','Members','Profile','Contact details','Status','Notes'];
+const orgStatusOptions = [['watching','Watching'],['applied','Applied'],['contributing','Contributing'],['done','Done']];
 const linkLabel = url => url.replace(/^https?:\/\/(?:www\.)?/,'').replace(/\/$/,'');
 function organizationHref(programIndex,org) {
   return '#open-source/program-' + programIndex + '/' + org.id;
+}
+function orgStatusControl(key,name) {
+  return statusSelect('Status for ' + name,orgStatusOptions,local.orgStatus[key] ?? 'watching',value => {
+    local.orgStatus[key] = value;
+  });
 }
 function organizationRow(org,programIndex) {
   const anchor = link('',organizationHref(programIndex,org));
   anchor.append(brandLabel(org.name,org.logo));
   const repositories = org.repositories ? linkList(org.repositories.map(url=>({label:linkLabel(url),url}))) : link(org.project,org.resources[0].url);
   return [anchor,repositories,org.mentors.length + ' mentors',
-    org.contributor,link('GSoC ' + org.year,org.resources[3].url),link('Official Discord',org.community[0].url),org.project];
+    org.contributor,link('GSoC ' + org.year,org.resources[3].url),link('Official Discord',org.community[0].url),
+    orgStatusControl(org.program + ':' + org.id,org.name),org.project];
 }
 function curatedOrganizationRow(org) {
   const profile = org.profileRoute ? link(org.profileLabel ?? 'Profile',org.profileRoute) : (org.profileLabel ?? '—');
@@ -303,6 +402,7 @@ function curatedOrganizationRow(org) {
     '—',
     profile,
     '—',
+    orgStatusControl(org.program + ':' + org.id,org.name),
     org.notes ?? '—'
   ];
 }
@@ -390,8 +490,25 @@ function showOrganization(org,programIndex) {
   const actions = note('Personal opportunity mapping','',true);
   actions.open = true;
   actions.id = 'selection-actions';
-  const actionRows = [...research.actions,...local.researchActions];
-  researchTable(actions,'Personal action tracker',['Project','Skill gap / area','Next action','Status'],actionRows);
+  const actionRows = [
+    ...research.actions,
+    ...local.researchActions.map(row => [
+      row[0],row[1],row[2],
+      (() => {
+        const wrap = element('div','','row-actions');
+        wrap.append(
+          statusSelect('Action status for ' + row[0],[['Pending','Pending'],['In progress','In progress'],['Done','Done']],row[3] || 'Pending',value => { row[3] = value; }),
+          removeButton('Remove action ' + row[0],() => {
+            const idx = local.researchActions.indexOf(row);
+            if (idx >= 0) local.researchActions.splice(idx,1);
+            showResearchAgain('selection-actions');
+          })
+        );
+        return wrap;
+      })()
+    ])
+  ];
+  researchTable(actions,'Personal action tracker',['Project','Skill gap / area','Next action','Status'],actionRows,[...research.actions,...local.researchActions]);
   actions.append(element('p','These are scoped starting points. No open issue was returned by the exact GitHub label search for good first issue. Confirm issue status and ownership before starting.'),
     linkList(research.opportunities));
   addForm(actions,'Add a personal action','Project | Skill gap | Next action | Status',lines=>{
@@ -523,17 +640,28 @@ function showOpen(openId,organizationId) {
       const subtitle = query ? visibleCount + ' of ' + totalCount + ' matching' : totalCount + (totalCount === 1 ? ' entry' : ' entries');
       const box = note(program,subtitle,true);
       box.id = 'program-' + index;
-      box.open = query ? visibleCount > 0 : (box.id === openId || (!openId && (featured.length > 0 || curated.length > 0)));
+      box.open = query ? visibleCount > 0 : (box.id === openId || (!openId && (featured.length > 0 || curated.length > 0 || rows.length > 0)));
       if (program === 'Summer of Bitcoin') box.append(link('Organization, project and repository history',sobRoute));
       box.append(table(organizationHeaders,[
         ...visibleFeatured.map(org=>organizationRow(org,index)),
         ...visibleCurated.map(curatedOrganizationRow),
-        ...visibleRows.map(row=>row.values)
+        ...visibleRows.map(row => {
+          const cols = organizationHeaders.slice(0,-2).map((_,colIdx) => colIdx === 0 ? (row.values[0] || '—') : autoLink(row.values[colIdx]));
+          const key = 'custom:' + program + ':' + row.values[0];
+          const actions = element('div','','row-actions');
+          actions.append(element('span',row.values[6] || '—'),removeButton('Remove ' + row.values[0],() => {
+            const idx = local.organizations.indexOf(row);
+            if (idx >= 0) local.organizations.splice(idx,1);
+            delete local.orgStatus[key];
+            render('open-source','program-' + index);
+          }));
+          return [...cols,orgStatusControl(key,row.values[0]),actions];
+        })
       ],query ? 'No matching organizations.' : 'No organizations added.'));
       addForm(box,'Add organizations in plain text','Organization | Repository | Maintainers | Members | Profile | Contact details | Notes',lines => {
         const parsed = lines.map(line => line.split('|').map(value => value.trim()));
-        if (!parsed.length || parsed.some(values => !values[0] || values.length > organizationHeaders.length)) return 'Enter an organization name and up to seven columns per line.';
-        local.organizations.push(...parsed.map(values => ({program,values:organizationHeaders.map((_,index) => values[index] ?? '')})));
+        if (!parsed.length || parsed.some(values => !values[0] || values.length > organizationHeaders.length - 1)) return 'Enter an organization name and up to seven columns per line.';
+        local.organizations.push(...parsed.map(values => ({program,values:Array.from({length:7},(_,idx) => values[idx] ?? '')})));
       });
       boxes.push(box);
     }
@@ -545,15 +673,76 @@ function showOpen(openId,organizationId) {
 }
 function showBug() {
   const panel = $('content');
-  panel.append(sectionHead('Bug bounty'),table(['Company','Program','Deadline','Source'],[[brandLabel(juspay.title,juspay.logo),juspay.type,'—',link('Official policy',juspay.url)]]));
+  if (message) panel.append(element('p',message,'form-alert'));
+  const entries = [
+    {id:'juspay',title:juspay.title,type:juspay.type,deadline:'—',url:juspay.url,logo:juspay.logo,custom:false},
+    ...local.bugBounties
+  ];
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Find a disclosure program…';
+  search.setAttribute('aria-label','Find a bug bounty program');
+  const count = element('span','','meta');
+  const toolbar = element('div','','toolbar');
+  toolbar.append(search,count);
+  const body = element('div');
+  const visible = () => {
+    const query = search.value.trim().toLowerCase();
+    return entries.filter(item => [item.title,item.type,item.deadline,local.bugStatus[item.id]].filter(Boolean).join(' ').toLowerCase().includes(query));
+  };
+  const renderRows = () => {
+    const rows = visible();
+    count.textContent = rows.length + ' of ' + entries.length + (entries.length === 1 ? ' program' : ' programs');
+    body.replaceChildren(table(['Company','Program','Deadline','Status','Source'],rows.map(item => {
+      const actions = element('div','','row-actions');
+      actions.append(item.url ? link(item.custom ? linkLabel(item.url) : 'Official policy',item.url) : document.createTextNode('—'));
+      if (item.custom) {
+        actions.append(removeButton('Remove ' + item.title,() => {
+          local.bugBounties = local.bugBounties.filter(entry => entry.id !== item.id);
+          delete local.bugStatus[item.id];
+          render('bug-bounty');
+        }));
+      }
+      return [
+        item.logo ? brandLabel(item.title,item.logo) : item.title,
+        item.type || 'Disclosure Program',
+        item.deadline || '—',
+        statusSelect('Status for ' + item.title,[['watching','Watching'],['hunting','Hunting'],['reported','Reported'],['paused','Paused']],local.bugStatus[item.id] ?? 'watching',value => {
+          local.bugStatus[item.id] = value;
+        }),
+        actions
+      ];
+    }),'No bug bounty programs match your search.'));
+  };
+  search.addEventListener('input',renderRows);
+  renderRows();
+  panel.append(
+    sectionHead('Bug bounty',button('Download CSV',() => csv('dayboard-bug-bounty.csv',[
+      ['Company','Program','Deadline','Status','Source'],
+      ...visible().map(item => [item.title,item.type,item.deadline || '—',local.bugStatus[item.id] ?? 'watching',item.url ?? ''])
+    ]))),
+    element('p','Track disclosure programs, update your hunting status, and add extra programs in this browser.'),
+    toolbar,
+    body
+  );
+  addForm(panel,'Add bug bounty programs in plain text','Company | Program type | Deadline | https://policy-url',lines => {
+    const parsed = lines.map(line => line.split('|').map(value => value.trim()));
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 4 || (parts[3] && !/^https?:\/\//.test(parts[3])))) {
+      return 'Use: Company | Program type | Deadline | https://policy-url.';
+    }
+    local.bugBounties.push(...parsed.map(([title,type = 'Vulnerability Disclosure Program',deadline = '—',url = '']) => ({
+      id:'bug-' + crypto.randomUUID(),title,type:type || 'Vulnerability Disclosure Program',deadline:deadline || '—',url,custom:true
+    })));
+  },() => render('bug-bounty'));
 }
 function showTwitterLinkedin() {
   const panel = $('content');
   if (message) panel.append(element('p',message,'form-alert'));
+  const statusLabels = {listed:'Listed',review:'Verify',progress:'In progress',done:'Done'};
   const allRows = [
-    ...twitterLinkedinPrograms,
-    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,custom:true}))
-  ];
+    ...twitterLinkedinPrograms.map(item => ({...item,key:'builtin-' + item.order})),
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:'custom-' + idx,custom:true}))
+  ].map(item => ({...item,effectiveStatus:local.twitterLinkedinStatus[item.key] ?? item.status ?? 'listed'}));
   const categories = [...new Set(allRows.map(row => row.category))];
   const filters = element('div','','toolbar');
   const search = element('input');
@@ -567,37 +756,62 @@ function showTwitterLinkedin() {
     option.value = value;
     category.append(option);
   }
+  const statusFilter = document.createElement('select');
+  statusFilter.setAttribute('aria-label','Filter by status');
+  for (const [value,label] of [['all','All statuses'],...Object.entries(statusLabels)]) {
+    const option = element('option',label);
+    option.value = value;
+    statusFilter.append(option);
+  }
   const count = element('span','','meta');
-  filters.append(search,category,count);
+  filters.append(search,category,statusFilter,count);
   const body = element('div');
   function visible() {
     const query = search.value.toLowerCase().trim();
     return allRows.filter(row =>
       (category.value === 'all' || row.category === category.value) &&
-      [row.title,row.category,row.notes,row.url].filter(Boolean).join(' ').toLowerCase().includes(query)
+      (statusFilter.value === 'all' || row.effectiveStatus === statusFilter.value) &&
+      [row.title,row.category,row.notes,row.url,statusLabels[row.effectiveStatus]].filter(Boolean).join(' ').toLowerCase().includes(query)
     );
   }
   function renderRows() {
     const rows = visible();
     count.textContent = rows.length + ' of ' + allRows.length + ' items';
-    body.replaceChildren(table(['#','Program / item','Category','Status','Link','Notes'],rows.map(row => [
-      String(row.order),
-      row.title,
-      row.category,
-      element('span',row.status === 'review' ? 'Verify' : row.custom ? 'Local' : 'Listed','pill ' + (row.status === 'review' ? 'review' : '')),
-      row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
-      row.notes || '—'
-    ]),'No items match these filters.'));
+    body.replaceChildren(table(['#','Program / item','Category','Status','Link','Notes'],rows.map(row => {
+      const statusCell = statusSelect('Status for ' + row.title,Object.entries(statusLabels),row.effectiveStatus,value => {
+        row.effectiveStatus = value;
+        local.twitterLinkedinStatus[row.key] = value;
+      });
+      const notesCell = element('div','','row-actions');
+      notesCell.append(element('span',row.notes || '—'));
+      if (row.custom) {
+        notesCell.append(removeButton('Remove ' + row.title,() => {
+          const idx = local.twitterLinkedin.findIndex(item => item.title === row.title && item.notes === row.notes && item.url === row.url);
+          if (idx >= 0) local.twitterLinkedin.splice(idx,1);
+          delete local.twitterLinkedinStatus[row.key];
+          render('twitter-linkedin');
+        }));
+      }
+      return [
+        String(row.order),
+        row.title,
+        row.category,
+        statusCell,
+        row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
+        notesCell
+      ];
+    }),'No items match these filters.'));
   }
   search.addEventListener('input',renderRows);
   category.addEventListener('change',renderRows);
+  statusFilter.addEventListener('change',renderRows);
   renderRows();
   panel.append(
     sectionHead('Twitter / LinkedIn programs',button('Download CSV',() => csv('dayboard-twitter-linkedin-programs.csv',[
       ['#','Program / item','Category','Status','Link','Notes'],
-      ...visible().map(row => [row.order,row.title,row.category,row.status === 'review' ? 'Verify' : row.custom ? 'Local' : 'Listed',row.url ?? '',row.notes ?? ''])
+      ...visible().map(row => [row.order,row.title,row.category,statusLabels[row.effectiveStatus] ?? 'Listed',row.url ?? '',row.notes ?? ''])
     ]))),
-    element('p','Curated programs, hackathons, fellowships, and links from Twitter and LinkedIn. Add extra entries below in plain text (saved in this browser).'),
+    element('p','Curated programs, hackathons, fellowships, and links from Twitter and LinkedIn. Update any item status or add extra entries below.'),
     filters,
     body
   );
@@ -613,20 +827,42 @@ function showTwitterLinkedin() {
 }
 function showStudy(openId) {
   const panel = $('content');
-  panel.append(sectionHead('DSA & college academics'),element('p','Add a topic or assignment with an optional due date. Dated entries are ordered earliest first.'));
+  panel.append(sectionHead('DSA & college academics',button('Download CSV',() => csv('dayboard-study.csv',[
+    ['Track','Topic or task','Due date','Completed','Notes'],
+    ...local.study.map(row => [row.track,row.title,row.date || '—',row.done ? 'Yes' : 'No',row.notes])
+  ]))),element('p','Add a topic or assignment with an optional due date, mark tasks complete, or remove finished items. Dated entries are ordered earliest first.'));
   if (message) panel.append(element('p',message,'form-alert'));
   const tracks = ['DSA preparation','College academics'];
   for (const [index,track] of tracks.entries()) {
-    const box = note(track,'',true);
+    const rows = local.study.filter(row => row.track === track).sort((a,b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || (a.date || '9999').localeCompare(b.date || '9999'));
+    const doneCount = rows.filter(row => row.done).length;
+    const box = note(track,rows.length ? (rows.length - doneCount) + ' open · ' + doneCount + ' done' : '0 tasks',true);
     box.id = 'study-' + index;
     box.open = !openId || openId === box.id;
-    const rows = local.study.filter(row => row.track === track).sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999'));
-    box.append(table(['Topic or task','Due date','Notes'],rows.map(row => [row.title,row.date || '—',row.notes])));
+    box.append(table(['Done','Topic or task','Due date','Notes'],rows.map(row => {
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = Boolean(row.done);
+      check.setAttribute('aria-label','Mark ' + row.title + ' complete');
+      check.addEventListener('change',() => {
+        row.done = check.checked;
+        store();
+        render('study',box.id);
+      });
+      const titleNode = element('span',row.title,row.done ? 'study-done' : '');
+      const notesCell = element('div','','row-actions');
+      notesCell.append(element('span',row.notes || '—'),removeButton('Remove ' + row.title,() => {
+        const idx = local.study.indexOf(row);
+        if (idx >= 0) local.study.splice(idx,1);
+        render('study',box.id);
+      }));
+      return [check,titleNode,row.date || '—',notesCell];
+    }),'No study tasks yet. Add one below.'));
     addForm(box,'Add study notes in plain text','Topic or assignment | YYYY-MM-DD | Notes',lines => {
       const parsed = lines.map(line => line.split('|').map(value => value.trim()));
       const valid = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
       if (!parsed.length || parsed.some(([name,date,...rest]) => !name || (date && !valid(date)) || rest.length > 1)) return 'Use one task per line. A due date, if entered, must be YYYY-MM-DD.';
-      local.study.push(...parsed.map(([title,date='',notes='']) => ({track,title,date,notes})));
+      local.study.push(...parsed.map(([title,date='',notes='']) => ({track,title,date,notes,done:false})));
     });
     panel.append(box);
   }
@@ -640,6 +876,7 @@ function render(section,openId,organizationId) {
     if (item.dataset.section === active) item.setAttribute('aria-current','true');
     else item.removeAttribute('aria-current');
   }
+  updateOverview();
 }
 for (const [id,name,caption,icon] of sections) {
   const tile = link('','#' + id);
@@ -649,6 +886,34 @@ for (const [id,name,caption,icon] of sections) {
   mark.setAttribute('aria-hidden','true');
   tile.append(mark,element('strong',name),element('small',caption));
   $('topics').append(tile);
+}
+function updateOverview() {
+  const now = Date.now();
+  const currentEvents = getEvents(now);
+  const first = currentEvents.find(row => row.rank === 1);
+  $('next').href = first ? '#hackathons/' + first.id : '#hackathons';
+  $('next-name').textContent = first?.title ?? 'No upcoming deadline';
+  const nextDeadline = first ? nextAction(first) : '';
+  const countdown = nextDeadline ? formatCountdown(nextDeadline,now) : '';
+  $('next-date').textContent = first ? displayDate(nextDeadline) + (countdown ? ' · ' + countdown : '') : '';
+  const upcomingCount = currentEvents.filter(row => row.status === 'upcoming').length;
+  const totalOrgs = featuredOrganizations.length + programOrganizations.length + local.organizations.length;
+  const totalBugs = 1 + local.bugBounties.length;
+  const openStudy = local.study.filter(row => !row.done).length;
+  const totalSocial = twitterLinkedinPrograms.length + local.twitterLinkedin.length;
+  const verifySocial = twitterLinkedinPrograms.filter((row,idx) => (local.twitterLinkedinStatus['builtin-' + row.order] ?? row.status) === 'review').length +
+    local.twitterLinkedin.filter((row,idx) => (local.twitterLinkedinStatus['custom-' + idx] ?? row.status) === 'review').length;
+  const captions = {
+    'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
+    'open-source':totalOrgs + ' orgs · ' + programs.length + ' programs',
+    'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),
+    'study':openStudy + ' open · ' + local.study.length + ' tasks',
+    'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : '')
+  };
+  for (const tile of $('topics').querySelectorAll('.topic')) {
+    const caption = tile.querySelector('small');
+    if (caption && captions[tile.dataset.section]) caption.textContent = captions[tile.dataset.section];
+  }
 }
 function route() {
   const [section,detail,organizationId] = location.hash.slice(1).split('/');
@@ -662,10 +927,15 @@ window.addEventListener('hashchange',()=>{
     requestAnimationFrame(()=>$('content').scrollIntoView({block:'start'}));
   }
 });
-const first = events.find(row => row.rank === 1);
-$('next-name').textContent = first?.title ?? 'No upcoming deadline';
-$('next-date').textContent = first ? displayDate(nextAction(first)) : '';
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:events.map(event=>({...event,details:eventDetails[event.id]})),programs,twitterLinkedinPrograms,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay],browserWorkspace:local},null,2)));
+window.addEventListener('storage',event => {
+  if (event.key !== storageKey && event.key !== null) return;
+  loadLocal();
+  render(active);
+});
+setInterval(() => {
+  if (!document.hidden) updateOverview();
+},30000);
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

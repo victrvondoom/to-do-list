@@ -333,6 +333,11 @@ tbody tr:last-child>*{border-bottom:0}
 .subbox form{margin-top:10px;display:grid;gap:8px;align-items:start}
 .subbox form button{justify-self:start}
 .inline-label{display:grid;gap:4px}
+.inline-select{padding:4px 8px;font-size:.8rem;border-radius:7px;background:#fff}
+.row-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.danger-quiet{padding:4px 8px;font-size:.76rem;color:#982838;border-color:#efc7cd;background:#fff7f8;box-shadow:none}
+.danger-quiet:hover{background:#ffe9ec;border-color:#e09aa5;color:#7a1927}
+.study-done{text-decoration:line-through;color:var(--muted)}
 .form-alert{color:#8a2b35;font-size:.85rem}
 footer{color:var(--muted);font-size:.8rem;margin-top:14px}
 

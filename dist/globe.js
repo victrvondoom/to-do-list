@@ -15,9 +15,11 @@ const vector = (lat,lon) => {
 const anchors = regions.map(region => ({...region,position:vector(region.lat,region.lon)}));
 const routes = anchors.slice(1).map(({position:target}) => {
   const home = anchors[0].position;
-  const angle = Math.acos(home.reduce((dot,v,i)=>dot+v*target[i],0));
+  const dot = Math.max(-1,Math.min(1,home.reduce((sum,v,i)=>sum+v*target[i],0)));
+  const angle = Math.acos(dot);
   return Array.from({length:27},(_,index) => {
     const t = index / 26;
+    if (angle < 1e-6) return [...home];
     const first = Math.sin((1-t)*angle) / Math.sin(angle);
     const second = Math.sin(t*angle) / Math.sin(angle);
     const lift = 1 + .15 * Math.sin(Math.PI*t);
@@ -121,7 +123,7 @@ export function mountGlobe(host) {
   function describe() {
     const region=anchors[selected];
     detail.replaceChildren();
-    const time = new Intl.DateTimeFormat(undefined,{timeZone:region.zone,timeStyle:'short',timeZoneName:undefined}).format(new Date());
+    const time = new Intl.DateTimeFormat(undefined,{timeZone:region.zone,timeStyle:'medium',timeZoneName:undefined}).format(new Date());
     const label=document.createElement('span');
     label.textContent=region.name+' · '+time;
     detail.append(label);
@@ -182,6 +184,10 @@ export function mountGlobe(host) {
   });
   new ResizeObserver(schedule).observe(canvas);
   select(0,false);
+  const clockTimer = setInterval(() => {
+    if (!host.isConnected) { clearInterval(clockTimer); return; }
+    describe();
+  },1000);
   fetch('./assets/land-points.json').then(response=>{
     if(!response.ok) throw Error('Land data could not be loaded.');
     return response.json();

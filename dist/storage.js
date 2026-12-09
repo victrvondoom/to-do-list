@@ -1,4 +1,4 @@
-import {hackathons,programs} from './opportunities.js';
+import {hackathons,programs,twitterLinkedinPrograms} from './opportunities.js';
 import {featuredOrganizations} from './organizations.js';
 import {sobData} from './sob-data.js';
 import {sobRoute} from './sob-tracker.js';
@@ -54,6 +54,9 @@ export function defaultState() {
   groups.push({id:'juspay',title:'Juspay',parent:'bug-bounty',project:'Bug bounty',url:'./#bug-bounty'},
     {id:'dsa',title:'DSA preparation',parent:'study',project:'DSA & college academics',url:'./#study/study-0'},
     {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1'});
+  groups.push(...twitterLinkedinPrograms.map(item => ({
+    id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin'
+  })));
   groups.push(...organizationNodes());
   return {groups,tasks:[],parents:{},refs:{}};
 }
@@ -61,15 +64,20 @@ export function defaultState() {
 export function readState() {
   const current = localStorage.getItem(stateKey);
   if (current === null) return defaultState();
-  const state = JSON.parse(current);
+  const parsed = JSON.parse(current);
+  const state = {groups:parsed.groups ?? [],tasks:parsed.tasks ?? [],parents:parsed.parents ?? {},refs:parsed.refs ?? {}};
   const currentRoots = roots.map(([id,title,section]) => ({
     id,title,parent:'root',project:title,url:section ? './#' + section : undefined
   }));
+  const currentSocial = twitterLinkedinPrograms.map(item => ({
+    id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin'
+  }));
   const currentOrganizations = organizationNodes();
-  const byId = new Map([...currentRoots,...currentOrganizations].map(node=>[node.id,node]));
+  const managed = [...currentRoots,...currentSocial,...currentOrganizations];
+  const byId = new Map(managed.map(node=>[node.id,node]));
   const ids = new Set(state.groups.map(group=>group.id));
   state.groups = state.groups.map(group=>byId.get(group.id) ?? group);
-  state.groups.push(...[...currentRoots,...currentOrganizations].filter(group=>!ids.has(group.id)));
+  state.groups.push(...managed.filter(group=>!ids.has(group.id)));
   const events = new Set(hackathons.map(event=>event.id));
   state.groups = state.groups.map(group=>events.has(group.id) ? {...group,url:'./#hackathons/' + group.id} : group);
   return state;

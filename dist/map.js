@@ -239,8 +239,49 @@ function renderDetails() {
       panel.querySelector('input[type=checkbox]')?.focus();
     });
     fragments.push(label);
-    if (node.note) fragments.push(element('p',node.note,'detail-note'));
-    if (node.due) fragments.push(element('p','Due ' + node.due,'detail-note'));
+    const editForm = element('form','','detail-edit');
+    const titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.required = true;
+    titleInput.value = node.title;
+    titleInput.setAttribute('aria-label','Task title');
+    const dueInput = document.createElement('input');
+    dueInput.type = 'date';
+    dueInput.value = node.due || '';
+    dueInput.setAttribute('aria-label','Due date');
+    const noteInput = document.createElement('textarea');
+    noteInput.rows = 2;
+    noteInput.placeholder = 'Notes…';
+    noteInput.value = node.note || '';
+    noteInput.setAttribute('aria-label','Task notes');
+    const formActions = element('div','','detail-edit-actions');
+    const saveBtn = element('button','Save changes','quiet');
+    saveBtn.type = 'submit';
+    const deleteBtn = button('Delete task',() => {
+      const children = graph.children.get(node.id) ?? [];
+      for (const childId of children) {
+        if (state.parents[childId]) state.parents[childId] = node.parent;
+        state.groups = state.groups.map(group => group.id === childId ? {...group,parent:node.parent} : group);
+      }
+      state.tasks = state.tasks.filter(task => task.id !== node.id);
+      delete state.parents[node.id];
+      delete state.refs[node.id];
+      for (const [fromId,links] of Object.entries(state.refs)) {
+        state.refs[fromId] = links.filter(link => link.target !== node.id);
+      }
+      selected = node.parent || 'root';
+      persist('Task deleted.');
+    },'quiet danger');
+    formActions.append(saveBtn,deleteBtn);
+    editForm.append(titleInput,dueInput,noteInput,formActions);
+    editForm.addEventListener('submit',event => {
+      event.preventDefault();
+      const nextTitle = titleInput.value.trim();
+      if (!nextTitle) return;
+      state.tasks = state.tasks.map(task => task.id === node.id ? {...task,title:nextTitle,due:dueInput.value,note:noteInput.value.trim()} : task);
+      persist('Task updated.');
+    });
+    fragments.push(editForm);
   }
   function section(title,links) {
     if (!links.length) return;
@@ -248,7 +289,9 @@ function renderDetails() {
     const sectionLinks = element('div','','links');
     for (const {id,caption,label} of links) {
       if (!id) { sectionLinks.append(element('span',label + ' · waiting for a matching node','detail-note')); continue; }
-      const item = button(graph.nodes.get(id).title,() => select(id,true));
+      const targetNode = graph.nodes.get(id);
+      if (!targetNode) continue;
+      const item = button(targetNode.title,() => select(id,true));
       if (caption) item.append(element('small',caption));
       sectionLinks.append(item);
     }

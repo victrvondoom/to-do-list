@@ -217,6 +217,8 @@ for (const item of atlas.atlasOpportunities) {
 }
 assert.ok(opp.bugBountyStrategies.length >= 2 && opp.bugBountyStrategies.every(b => b.strategy?.length > 15));
 assert.ok(opp.studyStrategies.length >= 2 && opp.studyStrategies.every(s => s.strategy?.length > 15));
+assert.equal(opp.researchCollaborations.length, 2);
+assert.ok(opp.researchCollaborations.every(c => c.collaborator && c.country === 'France' && c.strategy?.length > 15));
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'MLH Fellowship').length, 6);
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'Outreachy').length, 11);
 
@@ -270,6 +272,9 @@ assert.equal(aiPath.hops, 2);
 const btcPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'social-4', 'niche-opensats');
 assert.equal(btcPath.found, true);
 assert.deepEqual(btcPath.path, ['social-4', 'social-17', 'niche-opensats']);
+const frenchCollabPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'collab-mathilde', 'atlas-neurips-aid');
+assert.equal(frenchCollabPath.found, true);
+assert.deepEqual(frenchCollabPath.path, ['collab-mathilde', 'atlas-neurips-aid']);
 const hopsPath = gpath.dijkstraShortestPath(freshGraph, freshRelations, 'social-4', 'niche-opensats', {mode: 'hops'});
 assert.equal(hopsPath.totalCost, hopsPath.hops);
 // Completed prerequisite reduces total Dijkstra effort cost

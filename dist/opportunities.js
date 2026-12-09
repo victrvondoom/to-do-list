@@ -160,6 +160,33 @@ export const studyStrategies = [
   }
 ];
 
+export const researchCollaborations = [
+  {
+    id:'collab-mathilde',
+    collaborator:'Mathilde',
+    country:'France',
+    title:'Research Paper Collaboration · Mathilde (France)',
+    paperTitle:'Paper topic TBD — awaiting user details',
+    venue:'Target venue & deadline TBD',
+    status:'planning',
+    verified:false,
+    checked:'2026-12-09',
+    strategy:'Confirm exact research question & paper title with Mathilde, set up shared Overleaf + reproducible code repository, lock baseline experiments early, and align target workshop/conference deadline (e.g. NeurIPS / USENIX / European lab fellowships).'
+  },
+  {
+    id:'collab-sophia',
+    collaborator:'Sophia',
+    country:'France',
+    title:'Research Paper Collaboration · Sophia (France)',
+    paperTitle:'Paper topic TBD — awaiting user details',
+    venue:'Target venue & deadline TBD',
+    status:'planning',
+    verified:false,
+    checked:'2026-12-09',
+    strategy:'Confirm exact research question & paper title with Sophia, set up shared Overleaf + experiment tracking repo, divide theorem/eval/ablation ownership cleanly, and align submission + student travel grant deadlines.'
+  }
+];
+
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});
 const devpost = (id,title,slug,submit,extra = {}) =>
   row(id,title,'Devpost','https://' + slug + '.devpost.com/details/dates',{submit,...extra});

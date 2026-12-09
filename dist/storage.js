@@ -1,4 +1,4 @@
-import {hackathons,programs,twitterLinkedinPrograms,nicheProPrograms} from './opportunities.js';
+import {hackathons,programs,twitterLinkedinPrograms,nicheProPrograms,researchCollaborations} from './opportunities.js';
 import {eventDetails} from './event-details.js';
 import {atlasTracks,atlasOpportunities} from './opportunity-atlas.js';
 import {featuredOrganizations} from './organizations.js';
@@ -92,7 +92,19 @@ function builtInGroups() {
   }
   groups.push({id:'juspay',title:'Juspay',parent:'bug-bounty',project:'Bug bounty',url:'./#bug-bounty',evidence:{type:'Vulnerability Disclosure Program',summary:'Focus on non-destructive authorization boundaries (IDOR/BOLA, webhook signature validation, callback state skips) within in-scope Juspay / HyperPG assets.',sources:[{label:'Official policy',url:'https://juspay.io/vulnerability-disclosure-policy'}]}},
     {id:'dsa',title:'DSA preparation',parent:'study',project:'DSA & college academics',url:'./#study/study-0',evidence:{type:'Study strategy',summary:'3×90m timed pattern blocks + 1×5h weekend virtual regional set; convert into ICPC, Meta Hacker Cup, and WorldQuant BRAIN.'}},
-    {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1',evidence:{type:'Academic alignment',summary:'Reserve 10–15h/wk (Dec–Feb) and align OS/Systems/Security/ML coursework with LFX, SHAKTI, Patch Rewards & SPAR/MATS.'}});
+    {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1',evidence:{type:'Academic alignment',summary:'Reserve 10–15h/wk (Dec–Feb) and align OS/Systems/Security/ML coursework with LFX, SHAKTI, Patch Rewards & SPAR/MATS.'}},
+    {id:'research-collabs',title:'Research collaborations (France)',parent:'study',project:'DSA & college academics',url:'./#study/research-collabs',evidence:{type:'Research Track',summary:'Co-authored research papers with Mathilde and Sophia (France); pair paper outputs with conference travel grants & EU summer research fellowships.'}},
+    ...researchCollaborations.map(collab => ({
+      id:collab.id,title:collab.title,parent:'research-collabs',project:'DSA & college academics',url:'./#study/research-collabs',
+      evidence:{
+        type:'Research Collaboration · ' + collab.country,
+        cadence:collab.venue,
+        summary:collab.paperTitle + '\nStrategy: ' + collab.strategy,
+        checked:collab.checked,
+        verified:false,
+        sources:[]
+      }
+    })));
   groups.push(...twitterLinkedinPrograms.map(item => ({
     id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin',
     evidence:{
@@ -151,7 +163,10 @@ function builtInRefs() {
     'atlas-julia-jsoc': [{label:'Google Summer of Code',target:'program-0',kind:'related'}],
     'atlas-c4gt-dmp': [{label:'Google Summer of Code',target:'program-0',kind:'related'}],
     'niche-mlh-spring-2027': [{label:'MLH Fellowship',target:'program-2',kind:'related'}],
-    'atlas-usenix-grants': [{label:'Hive Forensics (AI Agents / Knolo)',target:'social-12',kind:'related'}]
+    'atlas-usenix-grants': [{label:'Hive Forensics (AI Agents / Knolo)',target:'social-12',kind:'related'},{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}],
+    'atlas-neurips-aid': [{label:'Research Paper Collaboration · Mathilde (France)',target:'collab-mathilde',kind:'related'},{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}],
+    'atlas-eth-ssrf': [{label:'Research Paper Collaboration · Mathilde (France)',target:'collab-mathilde',kind:'related'}],
+    'atlas-summer-epfl': [{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}]
   };
 }
 

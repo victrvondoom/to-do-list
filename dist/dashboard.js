@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs, bugBountyStrategies, studyStrategies} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs, bugBountyStrategies, studyStrategies, researchCollaborations} from './opportunities.js';
 import {atlasTracks, atlasOpportunities} from './opportunity-atlas.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
@@ -26,7 +26,7 @@ const defaultLocal = () => ({
   organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],
   twitterLinkedin:[],twitterLinkedinStatus:{},customHackathons:[],hackathonProgress:{},
   orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[],nichePro:[],nicheStatus:{},proChecks:[],
-  atlasCustom:[],atlasStatus:{}
+  atlasCustom:[],atlasStatus:{},collabStatus:{},collabDetails:{}
 });
 let local = defaultLocal();
 function loadLocal() {
@@ -1066,6 +1066,62 @@ function showStudy(openId) {
     studyStratWrap.append(box);
   }
   panel.append(studyStratWrap);
+
+  const collabStatusLabels = {planning:'Topic TBD / Planning',review:'Lit review',experiments:'Experiments',drafting:'Drafting',submitted:'Submitted / Published'};
+  const collabCards = researchCollaborations.map(collab => {
+    const saved = local.collabDetails[collab.id] ?? {};
+    const paperTitle = saved.paperTitle || collab.paperTitle;
+    const venue = saved.venue || collab.venue;
+    const deadline = saved.deadline || '';
+    const url = saved.url || '';
+    const notes = saved.notes || '';
+    const status = local.collabStatus[collab.id] ?? collab.status;
+    const uid = 'collab:' + collab.id;
+    const pinned = local.focusIds.includes(uid);
+    const pin = button(pinned ? '★' : '☆',() => {
+      local.focusIds = pinned ? local.focusIds.filter(id => id !== uid) : [...local.focusIds,uid];
+      store();
+      render('study','research-collabs');
+    });
+    pin.className = 'pin-btn';
+    pin.setAttribute('aria-pressed',String(pinned));
+    pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + collab.title + ' to Focus');
+    return {
+      title:collab.title,
+      badges:[['Research · ' + collab.country,''],['Draft / TBD',status === 'submitted' ? 'done' : 'review']],
+      pin,
+      subtitle:notes || collab.strategy,
+      reward:'Paper: ' + paperTitle,
+      deadlineText:deadline ? 'Target: ' + displayDate(deadline) + ' · ' + venue : venue,
+      statusControl:statusSelect('Status for ' + collab.title,Object.entries(collabStatusLabels),status,val => {
+        local.collabStatus[collab.id] = val;
+      }),
+      primaryUrl:url
+    };
+  });
+  const collabBox = note('Research collaborations · France (Mathilde & Sophia)','2 papers · topic TBD',true);
+  collabBox.id = 'research-collabs';
+  collabBox.open = !openId || openId === 'research-collabs';
+  collabBox.append(renderOppCards(collabCards));
+  addForm(collabBox,'Update paper details in plain text','mathilde or sophia | Paper title | Venue (e.g. NeurIPS Workshop) | YYYY-MM-DD | https://overleaf-or-repo | Notes',lines => {
+    const parsed = lines.map(line => line.split('|').map(v => v.trim()));
+    const validDate = v => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v);
+    for (const parts of parsed) {
+      const who = (parts[0] ?? '').toLowerCase();
+      const targetId = who.includes('mathilde') ? 'collab-mathilde' : who.includes('sophia') ? 'collab-sophia' : '';
+      if (!targetId || !parts[1] || !validDate(parts[3] ?? '') || (parts[4] && !/^https?:\/\//.test(parts[4]))) {
+        return 'Use: Mathilde (or Sophia) | Paper title | Target venue | YYYY-MM-DD (optional) | https://link (optional) | Notes';
+      }
+      local.collabDetails[targetId] = {
+        paperTitle:parts[1],
+        venue:parts[2] || 'Target venue TBD',
+        deadline:parts[3] || '',
+        url:parts[4] || '',
+        notes:parts[5] || ''
+      };
+    }
+  },() => render('study','research-collabs'));
+  panel.append(collabBox);
   const tracks = ['DSA preparation','College academics'];
   for (const [index,track] of tracks.entries()) {
     const rows = local.study.filter(row => row.track === track).sort((a,b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || (a.date || '9999').localeCompare(b.date || '9999'));
@@ -1193,6 +1249,31 @@ function collectRadarItems(now = Date.now()) {
       progressValue:done ? 'done' : 'open',
       progressOptions:[['open','Open'],['done','Done']],
       onProgress:val => { row.done = val === 'done'; }
+    });
+  }
+  for (const collab of researchCollaborations) {
+    const saved = local.collabDetails[collab.id] ?? {};
+    const status = local.collabStatus[collab.id] ?? collab.status;
+    const done = status === 'submitted';
+    const deadline = saved.deadline || '';
+    const ts = radarTimestamp(deadline);
+    items.push({
+      uid:'collab:' + collab.id,
+      title:collab.title,
+      source:'Research Collab · ' + collab.country,
+      deadline,
+      ts,
+      bucket:bucketFor(ts,done,!saved.paperTitle),
+      done,
+      url:saved.url || '',
+      sources:saved.url ? [{label:linkLabel(saved.url),url:saved.url}] : [],
+      verified:Boolean(saved.paperTitle),
+      checked:collab.checked,
+      jump:'#study/research-collabs',
+      note:(saved.paperTitle || collab.paperTitle) + ' — ' + collab.strategy,
+      progressValue:status,
+      progressOptions:[['planning','Planning'],['review','Lit review'],['experiments','Experiments'],['drafting','Drafting'],['submitted','Submitted']],
+      onProgress:val => { local.collabStatus[collab.id] = val; }
     });
   }
   const nicheRows = [...nicheProPrograms,...local.nichePro];

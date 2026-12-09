@@ -49,6 +49,7 @@ function suggestedParent(title, graph, target) {
   if (/\b(?:outreachy)\b/.test(text)) matches.add('program-3');
   if (/\b(?:lfx|lfx mentorship)\b/.test(text)) matches.add('program-4');
   if (/\b(?:dsa|algorithms)\b/.test(text)) matches.add('dsa');
+  if (/\b(?:mathilde|sophia|research collab|overleaf|french|paper)\b/.test(text)) matches.add('research-collabs');
   if (/\b(?:hackathon|hackathons)\b/.test(text)) matches.add('hackathons');
   if (/\b(?:mitacs|daad|cern|iasc|eth zurich|epfl|oist|surge|research internship)\b/.test(text)) matches.add('atlas-track-research-labs');
   if (/\b(?:lfx|llvm|julia|jsoc|freebsd|kernel|ebpf|zephyr|compiler)\b/.test(text)) matches.add('atlas-track-kernel-systems');

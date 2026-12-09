@@ -11,7 +11,7 @@ export const juspay = {
 export const twitterLinkedinPrograms = [
   {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',notes:'GSoC organization and contributor stats directory'},
   {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',url:'https://community.cncf.io/merge-forward/',urlLabel:'community.cncf.io/merge-forward',links:[{label:'CNCF group',url:'https://community.cncf.io/merge-forward/'},{label:'CNCF Slack (#merge-forward)',url:'https://slack.cncf.io/'}],notes:'CNCF peer mentorship; monthly meetings on the 1st Tuesday — ask in #merge-forward for active mentor application forms'},
-  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',url:'https://layer5.io/',urlLabel:'layer5.io',links:[{label:'Layer5',url:'https://layer5.io/'},{label:'Meshery',url:'https://github.com/meshery/meshery'},{label:'Solana Foundation',url:'https://solana.org/'}],notes:'Target organizations (Layer5 / Meshery in GSoC & LFX; Solana Scholars & grants on solana.org)'},
+  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',url:'https://layer5.io/',urlLabel:'layer5.io',links:[{label:'Layer5',url:'https://layer5.io/'},{label:'Meshery',url:'https://github.com/meshery/meshery'},{label:'Solana Foundation',url:'https://solana.org/'}],notes:'Target organizations (Layer5 / Meshery in GSoC & LFX; Solana Scholars & grants on solana.org; note X.Org EVoC for Mesa is sunset, use GSoC/NLnet)'},
   {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'Cohort-based Bitcoin FOSS fellowships & study cohorts (Mastering/Programming Bitcoin, Protocol Dev)'},
   {order:5,title:'OpenSSF',category:'Open source',status:'listed',url:'https://openssf.org/',urlLabel:'openssf.org',links:[{label:'openssf.org',url:'https://openssf.org/'},{label:'github.com/ossf',url:'https://github.com/ossf'}],notes:'Open Source Security Foundation mentorships (TUF, GITTUF, SBOMit; also under LFX Mentorship)'},
   {order:6,title:'PBWoC · Point Blank Winter of Code',category:'Open source',status:'listed',url:'https://pointblank.club/woc/',urlLabel:'pointblank.club/woc',notes:'Student-run open-source winter contribution program by Point Blank'},
@@ -27,6 +27,32 @@ export const twitterLinkedinPrograms = [
   {order:16,title:'Bard Hackathon Starfield',category:'Needs check',status:'review',notes:'Marked unclear — verify hackathon details'},
   {order:17,title:'BOSS Challenge · Bitcoin',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'6-week Bitcoin & Lightning FOSS challenge (Jan–Feb format with Chaincode Labs / Bitshala)'},
   {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',url:'https://halluminate.ai/experts',urlLabel:'halluminate.ai/experts',notes:'4–6 month RL & AI agent benchmark fellowship ($5k/mo stipend + $20k bonus + $40k–$120k compute/data)'}
+];
+
+export const nicheProPrograms = [
+  {id:'mlh-spring-2027',title:'MLH Fellowship (Spring 2027)',domain:'Fellowship',funding:'Paid educational stipend · 12 wks (~20 hrs/wk remote)',deadline:'2027-01-04',url:'https://fellowship.mlh.io/',strategy:'Apply before Jan 4, 2027 with 1–2 solid open-source PRs and a clear project showcase.'},
+  {id:'nlnet-ngi0',title:'NLnet / NGI Zero Grants',domain:'Systems & Infra',funding:'EU-backed R&D grants for open internet & FOSS',url:'https://nlnet.nl/',strategy:'Write a concrete milestone proposal for systems, Mesa/graphics, privacy, or protocol work.'},
+  {id:'sovereign-tech-fund',title:'Sovereign Tech Fund (STF)',domain:'Systems & Infra',funding:'Public-interest grants & fellowships for critical FOSS',url:'https://sovereigntechfund.de/',strategy:'Target security hardening, testing, or maintenance milestones on foundational infrastructure.'},
+  {id:'rust-fellowship',title:'Rust Foundation Fellowships',domain:'Systems & Infra',funding:'6–12 mo fellowship (~$1,000/mo + travel/training)',url:'https://rustfoundation.org/',strategy:'Land consistent contributions in rustc, Cargo, or an official Rust working group first.'},
+  {id:'opensats',title:'OpenSats (General, LTS & RED)',domain:'Bitcoin & Protocol',funding:'General FOSS grants, core LTS, and RED security red-team credits',url:'https://opensats.org/',strategy:'Build a track record in Bitcoin/Nostr FOSS or security auditing before proposing a grant.'},
+  {id:'spiral-btc',title:'Spiral Bitcoin Grants',domain:'Bitcoin & Protocol',funding:'BTC grants for Bitcoin, Lightning & privacy-preserving open AI',url:'https://spiral.xyz/',strategy:'Pitch a tightly scoped wallet, Lightning, or open-source privacy AI deliverable.'},
+  {id:'ethereum-epf',title:'Ethereum Protocol Fellowship (EPF)',domain:'Bitcoin & Protocol',funding:'Multi-month core protocol & client engineering fellowship',url:'https://epf.wiki/',strategy:'Work through the EPF Study Group materials and open an issue/PR on a core client repo.'},
+  {id:'mats',title:'MATS (ML Alignment Theory Scholars)',domain:'AI & Research',funding:'10–12 wk stipended research (includes Anthropic Stream)',url:'https://www.matsprogram.org/',strategy:'Publish 1 reproducible interpretability, robustness, or agent-eval mini-project first.'},
+  {id:'anthropic-fellows',title:'Anthropic Fellows Program',domain:'AI & Research',funding:'4-month empirical AI safety, ML systems & RL fellowship',url:'https://www.anthropic.com/',strategy:'Highlight public empirical ML systems, evals, or adversarial robustness artifacts.'},
+  {id:'spar',title:'SPAR (Supervised Program for Alignment Research)',domain:'AI & Research',funding:'Part-time remote mentored research (5–40 hrs/wk)',strategy:'Strong stepping stone to test independent AI safety/security research alongside college.'},
+  {id:'google-patch-rewards',title:'Google Patch Rewards & OSS VRP',domain:'Security & Bounty',funding:'Cash rewards for proactive security patches & supply-chain findings',url:'https://bughunters.google.com/',strategy:'Submit proactive fuzzing harnesses or security-hardening PRs to in-scope OSS projects.'},
+  {id:'trail-of-bits',title:'Trail of Bits Internships / Winternships',domain:'Security & Bounty',funding:'Mentor-guided summer & winter security engineering tracks',url:'https://www.trailofbits.com/',strategy:'Contribute to Trail of Bits OSS tools (Slither, Echidna) or publish binary/contract writeups.'},
+  {id:'immunefi',title:'Immunefi (Solana & Web3 Bounties)',domain:'Security & Bounty',funding:'Protocol & Rust smart-contract bug bounties',url:'https://immunefi.com/',strategy:'Audit Rust-based Solana programs for account validation, signer, and logic flaws.'},
+  {id:'superteam-earn',title:'Superteam Earn (Solana)',domain:'Bitcoin & Protocol',funding:'USDC/SOL technical bounties, grants & incubator fast-tracks',url:'https://earn.superteam.fun/',strategy:'Win technical bounties first to build proof-of-work for Solana ecosystem grants.'},
+  {id:'unitary-fund',title:'Unitary Fund Microgrants',domain:'AI & Research',funding:'Equity-free ~$4,000 flat-rate quantum OSS microgrants',url:'https://unitary.foundation/',strategy:'No institutional affiliation needed — pitch a focused open-source quantum tool or benchmark.'}
+];
+
+export const proReadinessChecklist = [
+  'Pin 2–3 high-leverage target programs in Catch-up Radar so deadlines stay front and center',
+  'Keep terishim.com and GitHub pinned repos updated with 2–3 reproducible systems, AI, or security projects',
+  'Ship 1 small, well-scoped upstream PR or issue reproduction before reaching out to mentors',
+  'Use public community channels (CNCF Slack, Discord, Study Groups) instead of cold DMs when prohibited',
+  'Track every submission, mentor reply, and status update weekly and export JSON/CSV backups'
 ];
 
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});

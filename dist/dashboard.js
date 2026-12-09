@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist} from './opportunities.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
 import {eventDetails} from './event-details.js';
@@ -12,14 +12,15 @@ const sections = [
   ['open-source','Open source contributions','Programs & organizations','◇'],
   ['bug-bounty','Bug bounty','Disclosure programs','◈'],
   ['study','DSA & college academics','Study notes & due dates','▤'],
-  ['twitter-linkedin','Twitter / LinkedIn programs','Social feed shortlist','✦']
+  ['twitter-linkedin','Twitter / LinkedIn programs','Social feed shortlist','✦'],
+  ['niche-pro','Niche & pro programs','Grants, fellowships & playbooks','★']
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'dayboard-opportunities-local-v1';
 const defaultLocal = () => ({
   organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],
   twitterLinkedin:[],twitterLinkedinStatus:{},customHackathons:[],hackathonProgress:{},
-  orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[]
+  orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[],nichePro:[],nicheStatus:{},proChecks:[]
 });
 let local = defaultLocal();
 function loadLocal() {
@@ -948,6 +949,27 @@ function collectRadarItems(now = Date.now()) {
       onProgress:val => { row.done = val === 'done'; }
     });
   }
+  const nicheRows = [...nicheProPrograms,...local.nichePro];
+  for (const row of nicheRows) {
+    const status = local.nicheStatus[row.id] ?? 'researching';
+    const done = status === 'awarded';
+    const ts = radarTimestamp(row.deadline);
+    items.push({
+      uid:'niche:' + row.id,
+      title:row.title,
+      source:'Niche & Pro · ' + row.domain,
+      deadline:row.deadline || '',
+      ts,
+      bucket:bucketFor(ts,done,false),
+      done,
+      url:row.url || '',
+      jump:'#niche-pro',
+      note:row.funding + ' — ' + row.strategy,
+      progressValue:status,
+      progressOptions:[['researching','Researching'],['building','Building PoW'],['outreach','Reaching out'],['applied','Applied'],['awarded','Awarded']],
+      onProgress:val => { local.nicheStatus[row.id] = val; }
+    });
+  }
   const bucketRank = {urgent:0,soon:1,upcoming:2,verify:3,rolling:4,closed:5,done:6};
   items.sort((a,b) =>
     bucketRank[a.bucket] - bucketRank[b.bucket] ||
@@ -1121,7 +1143,147 @@ function showRadar() {
     body
   );
 }
-const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin};
+function showNichePro() {
+  const panel = $('content');
+  if (message) panel.append(element('p',message,'form-alert'));
+  const statusLabels = {researching:'Researching',building:'Building PoW',outreach:'Reaching out',applied:'Applied',awarded:'Awarded'};
+  const allRows = [...nicheProPrograms,...local.nichePro].map(row => ({
+    ...row,
+    pipeline:local.nicheStatus[row.id] ?? 'researching'
+  }));
+  const domains = [...new Set(allRows.map(row => row.domain))];
+  const filters = element('div','','toolbar');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Find a grant, fellowship, or strategy…';
+  search.setAttribute('aria-label','Find a niche or professional program');
+  const domainFilter = document.createElement('select');
+  domainFilter.setAttribute('aria-label','Filter by domain');
+  for (const [value,label] of [['all','All domains'],...domains.map(name => [name,name])]) {
+    const option = element('option',label);
+    option.value = value;
+    domainFilter.append(option);
+  }
+  const pipeFilter = document.createElement('select');
+  pipeFilter.setAttribute('aria-label','Filter by pipeline stage');
+  for (const [value,label] of [['all','All stages'],...Object.entries(statusLabels)]) {
+    const option = element('option',label);
+    option.value = value;
+    pipeFilter.append(option);
+  }
+  const count = element('span','','meta');
+  filters.append(search,domainFilter,pipeFilter,count);
+  const body = element('div');
+  const visible = () => {
+    const query = search.value.trim().toLowerCase();
+    return allRows.filter(row =>
+      (domainFilter.value === 'all' || row.domain === domainFilter.value) &&
+      (pipeFilter.value === 'all' || row.pipeline === pipeFilter.value) &&
+      [row.title,row.domain,row.funding,row.strategy,row.url,statusLabels[row.pipeline]].filter(Boolean).join(' ').toLowerCase().includes(query)
+    );
+  };
+  const renderRows = () => {
+    const rows = visible();
+    count.textContent = rows.length + ' of ' + allRows.length + ' programs';
+    body.replaceChildren(table(['★','Program','Domain','Funding & deadline','Entry strategy','Pipeline','Link'],rows.map(row => {
+      const uid = 'niche:' + row.id;
+      const pinned = local.focusIds.includes(uid);
+      const pin = button(pinned ? '★' : '☆',() => {
+        local.focusIds = pinned ? local.focusIds.filter(id => id !== uid) : [...local.focusIds,uid];
+        store();
+        renderRows();
+      });
+      pin.className = 'pin-btn';
+      pin.setAttribute('aria-pressed',String(pinned));
+      pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
+      const fundingBox = element('div',row.funding);
+      if (row.deadline) {
+        const left = formatCountdown(row.deadline);
+        fundingBox.append(element('span','Deadline: ' + displayDate(row.deadline) + (left ? ' · ' + left : ''),'meta'));
+      }
+      const pipeSelect = statusSelect('Pipeline stage for ' + row.title,Object.entries(statusLabels),row.pipeline,val => {
+        row.pipeline = val;
+        local.nicheStatus[row.id] = val;
+      });
+      const actionBox = element('div','','row-actions');
+      actionBox.append(row.url ? link(linkLabel(row.url),row.url) : document.createTextNode('—'));
+      if (row.custom) {
+        actionBox.append(removeButton('Remove ' + row.title,() => {
+          local.nichePro = local.nichePro.filter(item => item.id !== row.id);
+          delete local.nicheStatus[row.id];
+          local.focusIds = local.focusIds.filter(id => id !== uid);
+          render('niche-pro');
+        }));
+      }
+      return [pin,row.title,row.domain,fundingBox,row.strategy,pipeSelect,actionBox];
+    }),'No niche programs match these filters.'));
+  };
+  search.addEventListener('input',renderRows);
+  domainFilter.addEventListener('change',renderRows);
+  pipeFilter.addEventListener('change',renderRows);
+  renderRows();
+
+  const checklistBox = note('Professional readiness playbook','',true);
+  checklistBox.open = true;
+  const checkListEl = element('div','','research-checks');
+  const checkSummary = element('span');
+  const refreshCheckSummary = () => {
+    checkSummary.textContent = local.proChecks.length + ' / ' + proReadinessChecklist.length + ' completed';
+  };
+  for (const [idx,text] of proReadinessChecklist.entries()) {
+    const label = element('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = local.proChecks.includes(idx);
+    input.addEventListener('change',() => {
+      local.proChecks = input.checked ? [...new Set([...local.proChecks,idx])] : local.proChecks.filter(i => i !== idx);
+      store();
+      refreshCheckSummary();
+    });
+    label.append(input,document.createTextNode(text));
+    checkListEl.append(label);
+  }
+  refreshCheckSummary();
+  const checkActions = element('div','','check-actions');
+  checkActions.append(checkSummary,button('Reset checklist',() => {
+    local.proChecks = [];
+    for (const input of checkListEl.querySelectorAll('input')) input.checked = false;
+    store();
+    refreshCheckSummary();
+  }));
+  checklistBox.append(checkActions,checkListEl);
+
+  panel.append(
+    sectionHead('Niche & pro programs',button('Download CSV',() => csv('dayboard-niche-pro-programs.csv',[
+      ['Focus','Program','Domain','Funding','Deadline','Entry strategy','Pipeline','Link'],
+      ...visible().map(row => [local.focusIds.includes('niche:' + row.id) ? 'Yes' : 'No',row.title,row.domain,row.funding,row.deadline || 'Rolling',row.strategy,statusLabels[row.pipeline],row.url || ''])
+    ]))),
+    element('p','High-signal fellowships, R&D grants, security rewards, and protocol ecosystems researched from the web — paired with concrete entry strategies and pipeline tracking.'),
+    checklistBox,
+    filters,
+    body
+  );
+  addForm(panel,'Add niche or pro programs in plain text','Program | Domain | Funding or YYYY-MM-DD | https://... | Entry strategy',lines => {
+    const parsed = lines.map(line => line.split('|').map(v => v.trim()));
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 5 || (parts[3] && !/^https?:\/\//.test(parts[3])))) {
+      return 'Use: Program | Domain | Funding or YYYY-MM-DD | https://link | Strategy.';
+    }
+    local.nichePro.push(...parsed.map(([title,domain = 'Fellowship',fundingOrDate = 'Rolling',url = '',strategy = '']) => {
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(fundingOrDate);
+      return {
+        id:'niche-custom-' + crypto.randomUUID(),
+        title,
+        domain:domain || 'Fellowship',
+        funding:isDate ? 'Deadline tracked' : (fundingOrDate || 'Rolling'),
+        deadline:isDate ? fundingOrDate : undefined,
+        url,
+        strategy:strategy || 'Review docs and ship a minimal proof-of-work contribution first.',
+        custom:true
+      };
+    }));
+  },() => render('niche-pro'));
+}
+const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin,'niche-pro':showNichePro};
 function render(section,openId,organizationId) {
   active = Object.hasOwn(views,section) ? section : 'radar';
   $('content').replaceChildren();
@@ -1160,13 +1322,16 @@ function updateOverview() {
   const socialUpcoming = twitterLinkedinPrograms.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length +
     local.twitterLinkedin.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length;
   const urgentCount = currentEvents.filter(row => row.status === 'upcoming' && radarTimestamp(row.action) - now <= 2 * 86400000).length;
+  const totalNiche = nicheProPrograms.length + local.nichePro.length;
+  const activeNiche = [...nicheProPrograms,...local.nichePro].filter(row => (local.nicheStatus[row.id] ?? 'researching') !== 'researching').length;
   const captions = {
     'radar':urgentCount + ' urgent · ' + (local.focusIds.length ? local.focusIds.length + ' focus ★' : (upcomingCount + socialUpcoming) + ' upcoming'),
     'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
     'open-source':totalOrgs + ' orgs · ' + programs.length + ' programs',
     'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),
     'study':openStudy + ' open · ' + local.study.length + ' tasks',
-    'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : '')
+    'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : ''),
+    'niche-pro':totalNiche + ' programs' + (activeNiche ? ' · ' + activeNiche + ' active' : '')
   };
   for (const tile of $('topics').querySelectorAll('.topic')) {
     const caption = tile.querySelector('small');
@@ -1193,7 +1358,7 @@ window.addEventListener('storage',event => {
 setInterval(() => {
   if (!document.hidden) updateOverview();
 },30000);
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

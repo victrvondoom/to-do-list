@@ -210,7 +210,7 @@ button.primary:hover{
 .globe-detail a{color:#ffe4c2}
 .overview .globe-caption{margin-top:5px;color:#bfcef0;font-size:.73rem;text-align:center}
 
-.topics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:16px 0}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin:16px 0}
 .topic{
   display:flex;
   flex-direction:column;
@@ -255,6 +255,7 @@ button.primary:hover{
 .topic:nth-child(4) .tile-icon{background:linear-gradient(135deg,#e5f9ef 0%,#c7f1dc 100%);color:#1e624b}
 .topic:nth-child(5) .tile-icon{background:linear-gradient(135deg,#ffebf5 0%,#fbd2e7 100%);color:#8d2057}
 .topic:nth-child(6) .tile-icon{background:linear-gradient(135deg,#fff0e3 0%,#ffd7b8 100%);color:#9b4212}
+.topic:nth-child(7) .tile-icon{background:linear-gradient(135deg,#e2f4f7 0%,#bfe8ef 100%);color:#135c69}
 
 .panel{
   min-width:0;

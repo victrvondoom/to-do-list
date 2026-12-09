@@ -11,6 +11,7 @@ const roots = [
   ['bug-bounty','Bug bounty','bug-bounty'],
   ['study','DSA & college academics','study'],
   ['twitter-linkedin','Twitter / LinkedIn programs','twitter-linkedin'],
+  ['niche-pro','Niche & pro programs','niche-pro'],
   ['inbox','Inbox',null]
 ];
 const platforms = [...new Set(hackathons.map(event => event.platform))];

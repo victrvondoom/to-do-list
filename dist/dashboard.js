@@ -7,6 +7,7 @@ import {sobData} from './sob-data.js';
 import {renderSob,sobRoute} from './sob-tracker.js';
 
 const sections = [
+  ['radar','Catch-up radar','Urgent & today','⚡'],
   ['hackathons','Hackathons','Deadline queue','◷'],
   ['open-source','Open source contributions','Programs & organizations','◇'],
   ['bug-bounty','Bug bounty','Disclosure programs','◈'],
@@ -18,7 +19,7 @@ const storageKey = 'dayboard-opportunities-local-v1';
 const defaultLocal = () => ({
   organizations:[],study:[],github:'',researchChecks:[],researchIndex:[],researchActions:[],
   twitterLinkedin:[],twitterLinkedinStatus:{},customHackathons:[],hackathonProgress:{},
-  orgStatus:{},bugBounties:[],bugStatus:{}
+  orgStatus:{},bugBounties:[],bugStatus:{},focusIds:[]
 });
 let local = defaultLocal();
 function loadLocal() {
@@ -797,7 +798,7 @@ function showTwitterLinkedin() {
         row.title,
         row.category,
         statusCell,
-        row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
+        row.links ? linkList(row.links) : row.url ? link(row.urlLabel ?? linkLabel(row.url),row.url) : '—',
         notesCell
       ];
     }),'No items match these filters.'));
@@ -862,14 +863,267 @@ function showStudy(openId) {
       const parsed = lines.map(line => line.split('|').map(value => value.trim()));
       const valid = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
       if (!parsed.length || parsed.some(([name,date,...rest]) => !name || (date && !valid(date)) || rest.length > 1)) return 'Use one task per line. A due date, if entered, must be YYYY-MM-DD.';
-      local.study.push(...parsed.map(([title,date='',notes='']) => ({track,title,date,notes,done:false})));
+      local.study.push(...parsed.map(([title,date='',notes='']) => ({id:'study-' + crypto.randomUUID(),track,title,date,notes,done:false})));
     });
     panel.append(box);
   }
 }
-const views = {'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin};
+function radarTimestamp(value) {
+  if (!value) return Infinity;
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T23:59:59+05:30' : value).valueOf();
+}
+function collectRadarItems(now = Date.now()) {
+  const items = [];
+  const dayMs = 86400000;
+  const bucketFor = (ts,done,needsVerify) => {
+    if (done) return 'done';
+    if (needsVerify && !Number.isFinite(ts)) return 'verify';
+    if (!Number.isFinite(ts)) return 'rolling';
+    const diff = ts - now;
+    if (diff < 0) return 'closed';
+    if (diff <= 2 * dayMs) return 'urgent';
+    if (diff <= 7 * dayMs) return 'soon';
+    return 'upcoming';
+  };
+  for (const row of getEvents(now)) {
+    const progress = local.hackathonProgress[row.id] ?? 'not-started';
+    const done = progress === 'submitted' || progress === 'skipped' || row.status === 'closed';
+    const ts = radarTimestamp(row.action);
+    items.push({
+      uid:'hack:' + row.id,
+      title:row.title,
+      source:'Hackathon · ' + row.platform,
+      deadline:row.action || '',
+      ts,
+      bucket:bucketFor(ts,done,row.status === 'review'),
+      done,
+      url:row.source || '',
+      jump:'#hackathons/' + row.id,
+      note:row.note || '',
+      progressValue:progress,
+      progressOptions:[['not-started','Not started'],['registered','Registered'],['submitted','Submitted'],['skipped','Skipped']],
+      onProgress:val => { local.hackathonProgress[row.id] = val; }
+    });
+  }
+  const socialRows = [
+    ...twitterLinkedinPrograms.map(item => ({...item,key:'builtin-' + item.order})),
+    ...local.twitterLinkedin.map((item,idx) => ({...item,order:twitterLinkedinPrograms.length + idx + 1,key:'custom-' + idx}))
+  ];
+  for (const row of socialRows) {
+    const status = local.twitterLinkedinStatus[row.key] ?? row.status ?? 'listed';
+    const done = status === 'done';
+    const ts = radarTimestamp(row.deadline);
+    items.push({
+      uid:'social:' + row.key,
+      title:row.title,
+      source:'Twitter / LinkedIn · ' + row.category,
+      deadline:row.deadline || '',
+      ts,
+      bucket:bucketFor(ts,done,status === 'review'),
+      done,
+      url:row.url || (row.links?.[0]?.url ?? ''),
+      jump:'#twitter-linkedin',
+      note:row.notes || '',
+      progressValue:status,
+      progressOptions:[['listed','Listed'],['review','Verify'],['progress','In progress'],['done','Done']],
+      onProgress:val => { local.twitterLinkedinStatus[row.key] = val; }
+    });
+  }
+  for (const row of local.study) {
+    const done = Boolean(row.done);
+    const ts = radarTimestamp(row.date);
+    items.push({
+      uid:row.id ?? ('study:' + row.track + ':' + row.title + ':' + row.date),
+      title:row.title,
+      source:'Study · ' + row.track,
+      deadline:row.date || '',
+      ts,
+      bucket:bucketFor(ts,done,false),
+      done,
+      url:'',
+      jump:'#study',
+      note:row.notes || '',
+      progressValue:done ? 'done' : 'open',
+      progressOptions:[['open','Open'],['done','Done']],
+      onProgress:val => { row.done = val === 'done'; }
+    });
+  }
+  const bucketRank = {urgent:0,soon:1,upcoming:2,verify:3,rolling:4,closed:5,done:6};
+  items.sort((a,b) =>
+    bucketRank[a.bucket] - bucketRank[b.bucket] ||
+    Number(local.focusIds.includes(b.uid)) - Number(local.focusIds.includes(a.uid)) ||
+    a.ts - b.ts ||
+    a.title.localeCompare(b.title)
+  );
+  return items;
+}
+function showRadar() {
+  const panel = $('content');
+  if (message) panel.append(element('p',message,'form-alert'));
+  const items = collectRadarItems();
+  const counts = {urgent:0,soon:0,focus:0,done:0,verify:0};
+  for (const item of items) {
+    if (item.bucket === 'urgent') counts.urgent++;
+    if (item.bucket === 'soon') counts.soon++;
+    if (local.focusIds.includes(item.uid) && !item.done) counts.focus++;
+    if (item.done) counts.done++;
+    if (item.bucket === 'verify') counts.verify++;
+  }
+  const stats = element('div','','radar-stats');
+  for (const [num,label,cls] of [
+    [counts.urgent,'Due in ≤ 48h','urgent'],
+    [counts.soon,'Due this week (≤ 7d)','soon'],
+    [counts.focus,'Pinned Focus ★','focus'],
+    [counts.done + ' / ' + items.length,'Done or closed','done']
+  ]) {
+    const card = element('div','','stat-card ' + cls);
+    card.append(element('strong',String(num)),element('span',label));
+    stats.append(card);
+  }
+  const pct = items.length ? Math.round((counts.done / items.length) * 100) : 0;
+  const progressWrap = element('div','','progress-wrap');
+  const progressMeta = element('div','','progress-meta');
+  progressMeta.append(element('span','Overall catch-up progress'),element('span',pct + '% (' + counts.done + ' of ' + items.length + ')'));
+  const track = element('div','','progress-track');
+  const fill = element('div','','progress-fill');
+  fill.style.width = pct + '%';
+  track.append(fill);
+  progressWrap.append(progressMeta,track);
+
+  let mode = 'actionable';
+  const chipBar = element('div','','chip-bar');
+  const chipDefs = [
+    ['actionable','Actionable now'],
+    ['urgent','Due ≤ 48h (' + counts.urgent + ')'],
+    ['soon','This week (' + counts.soon + ')'],
+    ['focus','Focus ★ (' + counts.focus + ')'],
+    ['verify','Needs verify (' + counts.verify + ')'],
+    ['done','Done (' + counts.done + ')'],
+    ['all','All (' + items.length + ')']
+  ];
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Search deadlines, programs, or notes…';
+  search.setAttribute('aria-label','Search catch-up radar');
+  const countLabel = element('span','','meta');
+  const toolbar = element('div','','toolbar');
+  toolbar.append(search,countLabel);
+
+  const quickForm = element('form','','quick-add');
+  const quickInput = element('input');
+  quickInput.type = 'text';
+  quickInput.required = true;
+  quickInput.placeholder = 'Quick add: Task or opportunity | YYYY-MM-DD | https://... (auto-pins to Focus ★)';
+  quickInput.setAttribute('aria-label','Quick add task or deadline');
+  const quickBtn = element('button','＋ Add to Radar','primary');
+  quickBtn.type = 'submit';
+  const quickAlert = element('span','','form-alert');
+  quickForm.append(quickInput,quickBtn,quickAlert);
+  quickForm.addEventListener('submit',event => {
+    event.preventDefault();
+    const parts = quickInput.value.split('|').map(v => v.trim());
+    const [title = '',date = '',url = '',notes = ''] = parts;
+    const validDate = !date || (/^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date);
+    if (!title || parts.length > 4 || !validDate || (url && !/^https?:\/\//.test(url))) {
+      quickAlert.textContent = 'Format: Title | YYYY-MM-DD | https://link | Notes (date and link optional).';
+      return;
+    }
+    if (url) {
+      const idx = local.twitterLinkedin.length;
+      local.twitterLinkedin.push({title,category:'Quick add',status:'progress',deadline:date || undefined,url,urlLabel:linkLabel(url),notes});
+      local.focusIds = [...new Set([...local.focusIds,'social:custom-' + idx])];
+    } else {
+      const id = 'study-' + crypto.randomUUID();
+      local.study.push({id,track:'DSA preparation',title,date,notes,done:false});
+      local.focusIds = [...new Set([...local.focusIds,id])];
+    }
+    store();
+    render('radar');
+  });
+
+  const body = element('div');
+  const bucketLabel = {urgent:'Due ≤ 48h',soon:'This week',upcoming:'Upcoming',verify:'Verify',rolling:'Rolling',closed:'Closed',done:'Done'};
+  const bucketClass = {urgent:'urgent',soon:'soon',upcoming:'upcoming',verify:'review',rolling:'',closed:'closed',done:'done'};
+  function visible() {
+    const q = search.value.trim().toLowerCase();
+    return items.filter(item => {
+      const pinned = local.focusIds.includes(item.uid);
+      const modeOk = mode === 'all' ? true :
+        mode === 'actionable' ? !item.done && item.bucket !== 'closed' :
+        mode === 'focus' ? pinned && !item.done :
+        item.bucket === mode;
+      return modeOk && [item.title,item.source,item.note,bucketLabel[item.bucket]].filter(Boolean).join(' ').toLowerCase().includes(q);
+    });
+  }
+  function renderRows() {
+    for (const chip of chipBar.children) chip.setAttribute('aria-pressed',String(chip.dataset.mode === mode));
+    const rows = visible();
+    countLabel.textContent = rows.length + ' of ' + items.length + ' tracked';
+    body.replaceChildren(table(['★','Urgency','Item','Deadline','Status','Action'],rows.map(item => {
+      const pinned = local.focusIds.includes(item.uid);
+      const pin = button(pinned ? '★' : '☆',() => {
+        local.focusIds = pinned ? local.focusIds.filter(id => id !== item.uid) : [...local.focusIds,item.uid];
+        store();
+        render('radar');
+      });
+      pin.className = 'pin-btn';
+      pin.setAttribute('aria-pressed',String(pinned));
+      pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + item.title + ' to Focus today');
+
+      const titleBox = element('div');
+      titleBox.append(link(item.title,item.jump));
+      titleBox.append(element('span',item.source + (item.note ? ' · ' + item.note : ''),'meta'));
+
+      const deadlineBox = element('div',item.deadline ? displayDate(item.deadline) : 'Rolling / open','deadline');
+      if (item.deadline && !item.done) {
+        const left = formatCountdown(item.deadline);
+        if (left) deadlineBox.append(element('span',left,'meta'));
+      }
+
+      const statusControl = statusSelect('Status for ' + item.title,item.progressOptions,item.progressValue,val => {
+        item.onProgress(val);
+        render('radar');
+      });
+
+      const actionLinks = element('div','','row-actions');
+      if (item.url) actionLinks.append(link('Open ↗',item.url));
+      else actionLinks.append(link('View',item.jump));
+
+      return [
+        pin,
+        element('span',bucketLabel[item.bucket],'pill ' + bucketClass[item.bucket]),
+        titleBox,
+        deadlineBox,
+        statusControl,
+        actionLinks
+      ];
+    }),'Nothing matches this filter. Switch chips above to view all items.'));
+  }
+  for (const [key,label] of chipDefs) {
+    const chip = button(label,() => { mode = key; renderRows(); });
+    chip.className = 'chip';
+    chip.dataset.mode = key;
+    chipBar.append(chip);
+  }
+  search.addEventListener('input',renderRows);
+  renderRows();
+  panel.append(
+    sectionHead('Catch-up radar',button('Download CSV',() => csv('dayboard-catchup-radar.csv',[
+      ['Focus','Urgency','Item','Source','Deadline','Status','Link','Notes'],
+      ...visible().map(item => [local.focusIds.includes(item.uid) ? 'Yes' : 'No',bucketLabel[item.bucket],item.title,item.source,item.deadline ? displayDate(item.deadline) : 'Rolling',item.progressValue,item.url || item.jump,item.note])
+    ]))),
+    element('p','One screen to catch up on everything by deadline. Star (★) items for Focus today, filter by urgency, update status inline, or open official links directly.'),
+    stats,
+    progressWrap,
+    quickForm,
+    chipBar,
+    toolbar,
+    body
+  );
+}
+const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin};
 function render(section,openId,organizationId) {
-  active = Object.hasOwn(views,section) ? section : 'hackathons';
+  active = Object.hasOwn(views,section) ? section : 'radar';
   $('content').replaceChildren();
   views[active](openId,organizationId);
   for (const item of document.querySelectorAll('[data-section]')) {
@@ -903,7 +1157,11 @@ function updateOverview() {
   const totalSocial = twitterLinkedinPrograms.length + local.twitterLinkedin.length;
   const verifySocial = twitterLinkedinPrograms.filter((row,idx) => (local.twitterLinkedinStatus['builtin-' + row.order] ?? row.status) === 'review').length +
     local.twitterLinkedin.filter((row,idx) => (local.twitterLinkedinStatus['custom-' + idx] ?? row.status) === 'review').length;
+  const socialUpcoming = twitterLinkedinPrograms.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length +
+    local.twitterLinkedin.filter(row => row.deadline && radarTimestamp(row.deadline) >= now).length;
+  const urgentCount = currentEvents.filter(row => row.status === 'upcoming' && radarTimestamp(row.action) - now <= 2 * 86400000).length;
   const captions = {
+    'radar':urgentCount + ' urgent · ' + (local.focusIds.length ? local.focusIds.length + ' focus ★' : (upcomingCount + socialUpcoming) + ' upcoming'),
     'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
     'open-source':totalOrgs + ' orgs · ' + programs.length + ' programs',
     'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),

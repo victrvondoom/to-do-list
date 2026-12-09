@@ -9,24 +9,24 @@ export const juspay = {
 };
 
 export const twitterLinkedinPrograms = [
-  {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',notes:'Google Summer of Code organization directory'},
-  {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',notes:'Mentor application'},
-  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',url:'https://github.com/meshery/meshery',urlLabel:'github.com/meshery/meshery',notes:'Target organizations (Meshery is also listed under LFX Mentorship)'},
-  {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'Bitcoin education and fellowship programs'},
-  {order:5,title:'OpenSSF',category:'Open source',status:'listed',url:'https://github.com/ossf',urlLabel:'github.com/ossf',notes:'Open Source Security Foundation (also listed under LFX Mentorship)'},
-  {order:6,title:'PBWoC · Winter of Code',category:'Open source',status:'listed',notes:'Winter of Code program'},
-  {order:7,title:'Contribute to Hugging Face containers',category:'Open source',status:'listed',notes:'Open-source container contributions'},
-  {order:8,title:'Amplify Hackathon (AWS)',category:'Hackathon',status:'listed',notes:'AWS Amplify hackathon'},
-  {order:9,title:'AWS Builder Center full account',category:'Builder / Account',status:'listed',notes:'Complete AWS Builder Center account setup'},
-  {order:10,title:'Paytm merchandise design',category:'Design / Content',status:'listed',notes:'Using Deck the Pixels giveaways, Adobe, and Nano Banana'},
-  {order:11,title:'Blogs & channels in public space',category:'Design / Content',status:'listed',notes:'Public blogging and community channels'},
-  {order:12,title:'Hive Forensics',category:'Open source',status:'listed',notes:'Open-source challenge'},
+  {order:1,title:'GSOC · espionage.vercel.app/orgs',category:'Open source',status:'listed',url:'https://espionage.vercel.app/orgs',urlLabel:'espionage.vercel.app/orgs',notes:'GSoC organization and contributor stats directory'},
+  {order:2,title:'Merge Forward Buddy program',category:'Mentorship',status:'listed',url:'https://community.cncf.io/merge-forward/',urlLabel:'community.cncf.io/merge-forward',links:[{label:'CNCF group',url:'https://community.cncf.io/merge-forward/'},{label:'CNCF Slack (#merge-forward)',url:'https://slack.cncf.io/'}],notes:'CNCF peer mentorship; monthly meetings on the 1st Tuesday — ask in #merge-forward for active mentor application forms'},
+  {order:3,title:'Mesa, Blowhorn, Meshery, Layer5, Solana Foundation',category:'Open source',status:'listed',url:'https://layer5.io/',urlLabel:'layer5.io',links:[{label:'Layer5',url:'https://layer5.io/'},{label:'Meshery',url:'https://github.com/meshery/meshery'},{label:'Solana Foundation',url:'https://solana.org/'}],notes:'Target organizations (Layer5 / Meshery in GSoC & LFX; Solana Scholars & grants on solana.org)'},
+  {order:4,title:'Bitshala programs',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'Cohort-based Bitcoin FOSS fellowships & study cohorts (Mastering/Programming Bitcoin, Protocol Dev)'},
+  {order:5,title:'OpenSSF',category:'Open source',status:'listed',url:'https://openssf.org/',urlLabel:'openssf.org',links:[{label:'openssf.org',url:'https://openssf.org/'},{label:'github.com/ossf',url:'https://github.com/ossf'}],notes:'Open Source Security Foundation mentorships (TUF, GITTUF, SBOMit; also under LFX Mentorship)'},
+  {order:6,title:'PBWoC · Point Blank Winter of Code',category:'Open source',status:'listed',url:'https://pointblank.club/woc/',urlLabel:'pointblank.club/woc',notes:'Student-run open-source winter contribution program by Point Blank'},
+  {order:7,title:'Contribute to Hugging Face containers',category:'Open source',status:'listed',url:'https://huggingface.co/',urlLabel:'huggingface.co',notes:'Container Repos on HF Hub (cr.hf.co) via hf containers, Docker, or Podman'},
+  {order:8,title:'Amplify Your Ideas Hackathon (AWS)',category:'Hackathon',status:'listed',deadline:'2027-01-15',url:'https://builder.aws.com',urlLabel:'builder.aws.com',notes:'Dec 7, 2026 – Feb 22, 2027 · Submission deadline Jan 15, 2027 · $100k cash + $50k AWS credits'},
+  {order:9,title:'AWS Builder Center full account',category:'Builder / Account',status:'listed',url:'https://builder.aws.com',urlLabel:'builder.aws.com',notes:'AWS Builder Center profile for hackathon registration, team formation (up to 5), and build articles'},
+  {order:10,title:'Paytm merchandise design',category:'Design / Content',status:'listed',url:'https://devpost.com/',urlLabel:'devpost.com',notes:'Using Deck the Pixels giveaways (Google & Adobe Nano Banana Photoshop challenge on Devpost)'},
+  {order:11,title:'Blogs & channels in public space',category:'Design / Content',status:'listed',notes:'Build public technical writing and community channels'},
+  {order:12,title:'Hive Forensics',category:'Open source',status:'listed',notes:'Open-source DFIR / TheHive security incident response & registry-hive forensics challenge'},
   {order:13,title:'My portfolio',category:'Portfolio',status:'listed',url:'https://www.terishim.com',urlLabel:'terishim.com',notes:'Personal portfolio website'},
-  {order:14,title:'2027 Winter Online Hackathon | Peculab Taiwan – Seattle Bridge',category:'Hackathon',status:'listed',notes:'Peculab Taiwan – Seattle bridge'},
+  {order:14,title:'2027 Winter Online Hackathon | Peculab Taiwan – Seattle Bridge',category:'Hackathon',status:'listed',notes:'PecuLab (NTNU) Taiwan–Seattle STEM / AI bridge initiative'},
   {order:15,title:'Shakti bls',category:'Needs check',status:'review',notes:'Marked unclear — verify program details'},
   {order:16,title:'Bard Hackathon Starfield',category:'Needs check',status:'review',notes:'Marked unclear — verify hackathon details'},
-  {order:17,title:'BOSS Challenge · Bitcoin',category:'Fellowship',status:'listed',notes:'Bitcoin open-source challenge'},
-  {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',notes:'Research fellowship'}
+  {order:17,title:'BOSS Challenge · Bitcoin',category:'Fellowship',status:'listed',url:'https://app.bitshala.org',urlLabel:'app.bitshala.org',notes:'6-week Bitcoin & Lightning FOSS challenge (Jan–Feb format with Chaincode Labs / Bitshala)'},
+  {order:18,title:'Halluminate Research Fellowship',category:'Fellowship',status:'listed',url:'https://halluminate.ai/experts',urlLabel:'halluminate.ai/experts',notes:'4–6 month RL & AI agent benchmark fellowship ($5k/mo stipend + $20k bonus + $40k–$120k compute/data)'}
 ];
 
 const row = (id,title,platform,source,fields = {}) => ({id,title,platform,source,...fields});

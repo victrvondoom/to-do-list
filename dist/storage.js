@@ -5,6 +5,7 @@ import {sobRoute} from './sob-tracker.js';
 
 const stateKey = 'dayboard-opportunity-map-v1';
 const roots = [
+  ['radar','Catch-up radar','radar'],
   ['hackathons','Hackathons','hackathons'],
   ['open-source','Open source contributions','open-source'],
   ['bug-bounty','Bug bounty','bug-bounty'],

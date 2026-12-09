@@ -219,6 +219,21 @@ assert.ok(opp.bugBountyStrategies.length >= 2 && opp.bugBountyStrategies.every(b
 assert.ok(opp.studyStrategies.length >= 2 && opp.studyStrategies.every(s => s.strategy?.length > 15));
 assert.equal(opp.researchCollaborations.length, 2);
 assert.ok(opp.researchCollaborations.every(c => c.collaborator && c.country === 'France' && c.strategy?.length > 15));
+assert.equal(opp.isValidIsoDate('2026-02-30'), false);
+assert.equal(opp.isValidIsoDate('2026-12-09'), true);
+assert.equal(opp.displayDate('2026-02-30'), '2026-02-30');
+assert.equal(opp.formatCountdown('not-a-date'), '');
+
+// Verify live localStorage collab & custom items propagate into storage.readState() dynamically
+localStorage.setItem('dayboard-opportunities-local-v1', JSON.stringify({
+  collabDetails:{'collab-mathilde':{paperTitle:'Agent Verifiers Survey',venue:'NeurIPS Workshop',deadline:'2027-02-01',url:'https://arxiv.org/'}},
+  customHackathons:[{id:'custom-h1',title:'Custom Test Hack',platform:'Devpost',submit:'2027-02-15'}]
+}));
+const dynamicMapState = stor.readState();
+assert.ok(dynamicMapState.groups.find(g => g.id === 'collab-mathilde')?.evidence?.summary.includes('Agent Verifiers Survey'));
+assert.ok(dynamicMapState.groups.find(g => g.id === 'collab-mathilde')?.evidence?.verified === true);
+assert.ok(dynamicMapState.groups.some(g => g.id === 'custom-h1'));
+localStorage.removeItem('dayboard-opportunities-local-v1');
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'MLH Fellowship').length, 6);
 assert.equal(orgs.programOrganizations.filter(x => x.program === 'Outreachy').length, 11);
 

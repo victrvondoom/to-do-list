@@ -218,21 +218,34 @@ export const hackathons = [
 const ist = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 const calendar = new Intl.DateTimeFormat('en-IN',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
 const dateOnly = value => /^\d{4}-\d{2}-\d{2}$/.test(value);
+export function isValidIsoDate(value) {
+  if (!value) return true;
+  if (!dateOnly(value)) return false;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0,10) === value;
+}
 export function displayDate(value) {
   if (!value) return '—';
-  if (dateOnly(value)) return calendar.format(new Date(value));
-  return ist.format(new Date(value));
+  if (dateOnly(value) && !isValidIsoDate(value)) return String(value);
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.valueOf())) return String(value);
+  if (dateOnly(value)) return calendar.format(parsed);
+  return ist.format(parsed);
 }
 function deadlineTime(value) {
   if (!value) return Infinity;
-  return new Date(dateOnly(value) ? value + 'T23:59:59+05:30' : value).valueOf();
+  if (dateOnly(value) && !isValidIsoDate(value)) return Infinity;
+  const parsed = new Date(dateOnly(value) ? value + 'T23:59:59+05:30' : value).valueOf();
+  return Number.isFinite(parsed) ? parsed : Infinity;
 }
 export function nextAction(event) {
   return event.apply ?? event.submit;
 }
 export function formatCountdown(value, now = Date.now()) {
   if (!value) return '';
-  const diff = deadlineTime(value) - now;
+  const ts = deadlineTime(value);
+  if (!Number.isFinite(ts)) return '';
+  const diff = ts - now;
   if (diff <= 0) return 'Deadline passed';
   const totalMinutes = Math.floor(diff / 60000);
   const days = Math.floor(totalMinutes / 1440);

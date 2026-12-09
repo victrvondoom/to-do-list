@@ -6,6 +6,15 @@ import {sobData} from './sob-data.js';
 import {sobRoute} from './sob-tracker.js';
 
 const stateKey = 'dayboard-opportunity-map-v1';
+const dashboardStorageKey = 'dayboard-opportunities-local-v1';
+function readDashboardWorkspace() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(dashboardStorageKey) ?? '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 const roots = [
   ['radar','Catch-up radar','radar'],
   ['hackathons','Hackathons','hackathons'],
@@ -56,7 +65,7 @@ function atlasNodes() {
         cadence:item.deadline ? 'Target: ' + item.deadline : item.cadence,
         eligibility:(item.eligibility ?? []).join(' · '),
         summary:item.playbook,
-        checked:'2026-12-09',
+        checked:item.checked || '',
         sources:[{label:item.url.replace(/^https?:\/\/(?:www\.)?/,'').replace(/\/$/,''),url:item.url}]
       }
     }))
@@ -90,21 +99,46 @@ function builtInGroups() {
   for (const [index,title] of programs.entries()) {
     groups.push({id:'program-' + index,title,parent:'open-source',project:'Open source contributions',url:'./#open-source/program-' + index});
   }
+  const localWork = readDashboardWorkspace();
+  const collabDetails = localWork.collabDetails && typeof localWork.collabDetails === 'object' ? localWork.collabDetails : {};
   groups.push({id:'juspay',title:'Juspay',parent:'bug-bounty',project:'Bug bounty',url:'./#bug-bounty',evidence:{type:'Vulnerability Disclosure Program',summary:'Focus on non-destructive authorization boundaries (IDOR/BOLA, webhook signature validation, callback state skips) within in-scope Juspay / HyperPG assets.',sources:[{label:'Official policy',url:'https://juspay.io/vulnerability-disclosure-policy'}]}},
     {id:'dsa',title:'DSA preparation',parent:'study',project:'DSA & college academics',url:'./#study/study-0',evidence:{type:'Study strategy',summary:'3×90m timed pattern blocks + 1×5h weekend virtual regional set; convert into ICPC, Meta Hacker Cup, and WorldQuant BRAIN.'}},
     {id:'academics',title:'College academics',parent:'study',project:'DSA & college academics',url:'./#study/study-1',evidence:{type:'Academic alignment',summary:'Reserve 10–15h/wk (Dec–Feb) and align OS/Systems/Security/ML coursework with LFX, SHAKTI, Patch Rewards & SPAR/MATS.'}},
     {id:'research-collabs',title:'Research collaborations (France)',parent:'study',project:'DSA & college academics',url:'./#study/research-collabs',evidence:{type:'Research Track',summary:'Co-authored research papers with Mathilde and Sophia (France); pair paper outputs with conference travel grants & EU summer research fellowships.'}},
-    ...researchCollaborations.map(collab => ({
-      id:collab.id,title:collab.title,parent:'research-collabs',project:'DSA & college academics',url:'./#study/research-collabs',
-      evidence:{
-        type:'Research Collaboration · ' + collab.country,
-        cadence:collab.venue,
-        summary:collab.paperTitle + '\nStrategy: ' + collab.strategy,
-        checked:collab.checked,
-        verified:false,
-        sources:[]
-      }
-    })));
+    ...researchCollaborations.map(collab => {
+      const saved = collabDetails[collab.id] && typeof collabDetails[collab.id] === 'object' ? collabDetails[collab.id] : {};
+      const paperTitle = saved.paperTitle || collab.paperTitle;
+      const venue = saved.venue || collab.venue;
+      const deadline = saved.deadline ? 'Target: ' + saved.deadline : venue;
+      return {
+        id:collab.id,title:collab.title,parent:'research-collabs',project:'DSA & college academics',url:'./#study/research-collabs',
+        evidence:{
+          type:'Research Collaboration · ' + collab.country,
+          cadence:deadline,
+          summary:[paperTitle,saved.notes,'Strategy: ' + collab.strategy].filter(Boolean).join('\n'),
+          checked:collab.checked,
+          verified:Boolean(saved.paperTitle),
+          sources:saved.url ? [{label:saved.paperTitle || 'Shared workspace',url:saved.url}] : []
+        }
+      };
+    }));
+  for (const item of Array.isArray(localWork.customHackathons) ? localWork.customHackathons : []) {
+    if (!item?.id || !item?.title) continue;
+    groups.push({id:item.id,title:item.title,parent:'hackathons',project:'Hackathons',url:'./#hackathons/' + item.id,evidence:{type:(item.platform || 'Custom') + ' hackathon',cadence:item.submit || 'Verify schedule',summary:item.note || '',sources:item.source ? [{label:item.platform || 'Listing',url:item.source}] : []}});
+  }
+  for (const [idx,item] of (Array.isArray(localWork.twitterLinkedin) ? localWork.twitterLinkedin : []).entries()) {
+    if (!item?.title) continue;
+    const id = item.id || ('custom-social-' + idx);
+    groups.push({id,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin',evidence:{type:item.category || 'Custom item',cadence:item.deadline ? 'Deadline: ' + item.deadline : 'Rolling',summary:item.notes || '',verified:Boolean(item.url),sources:item.url ? [{label:item.urlLabel || item.url,url:item.url}] : []}});
+  }
+  for (const item of Array.isArray(localWork.nichePro) ? localWork.nichePro : []) {
+    if (!item?.id || !item?.title) continue;
+    groups.push({id:'niche-' + item.id,title:item.title,parent:'niche-pro',project:'Niche & pro programs',url:'./#niche-pro',evidence:{type:item.domain || 'Custom',reward:item.funding || '',cadence:item.deadline ? 'Deadline: ' + item.deadline : 'Rolling',summary:item.strategy || '',sources:item.url ? [{label:item.url,url:item.url}] : []}});
+  }
+  for (const item of Array.isArray(localWork.atlasCustom) ? localWork.atlasCustom : []) {
+    if (!item?.id || !item?.title) continue;
+    groups.push({id:'atlas-' + item.id,title:item.title,parent:'atlas-track-' + (item.track || 'research-labs'),project:'Opportunity atlas',url:'./#atlas/' + (item.track || 'research-labs'),evidence:{type:'Custom Atlas entry',reward:item.reward || '',cadence:item.deadline ? 'Target: ' + item.deadline : (item.cadence || 'Rolling'),summary:item.playbook || '',sources:item.url ? [{label:item.url,url:item.url}] : []}});
+  }
   groups.push(...twitterLinkedinPrograms.map(item => ({
     id:'social-' + item.order,title:item.title,parent:'twitter-linkedin',project:'Twitter / LinkedIn programs',url:'./#twitter-linkedin',
     evidence:{

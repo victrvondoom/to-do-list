@@ -1,4 +1,4 @@
-import {eventRows, nextAction, displayDate, formatCountdown, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs, bugBountyStrategies, studyStrategies, researchCollaborations} from './opportunities.js';
+import {eventRows, nextAction, displayDate, formatCountdown, isValidIsoDate, programs, juspay, twitterLinkedinPrograms, nicheProPrograms, proReadinessChecklist, programBriefs, bugBountyStrategies, studyStrategies, researchCollaborations} from './opportunities.js';
 import {atlasTracks, atlasOpportunities} from './opportunity-atlas.js';
 import {featuredOrganizations, programOrganizations} from './organizations.js';
 import {mountGlobe} from './globe.js';
@@ -99,6 +99,25 @@ function pushItemToMap({sourceId,title,parentId,due = '',note = ''}) {
   } catch {
     return false;
   }
+}
+function createMapButton({sourceId,title,parentId,due = '',note = '',onMapped}) {
+  const mapped = mapTaskExists(sourceId);
+  const btn = button(mapped ? '✓ Mapped' : '◈ + Map',() => {
+    if (mapped) { location.hash = '#map'; return; }
+    pushItemToMap({sourceId,title,parentId,due,note});
+    onMapped?.();
+  });
+  btn.className = 'map-push-btn';
+  if (mapped) btn.dataset.mapped = 'true';
+  return btn;
+}
+function mapParentForUid(uid) {
+  if (uid.startsWith('hack:')) return uid.slice(5);
+  if (uid.startsWith('social:')) return uid.slice(7).startsWith('builtin-') ? 'social-' + uid.slice(15) : uid.slice(7);
+  if (uid.startsWith('niche:')) return 'niche-' + uid.slice(6);
+  if (uid.startsWith('atlas:')) return 'atlas-' + uid.slice(6);
+  if (uid.startsWith('collab:')) return uid.slice(7);
+  return 'study';
 }
 function linkList(items) {
   const group = element('div','','link-list');
@@ -492,8 +511,7 @@ function showHackathons(openEvent) {
   ]))),intro,explanation,filters,body);
   addForm(panel,'Add hackathons in plain text','Title | Platform | YYYY-MM-DD | https://... | Notes',lines => {
     const parsed = lines.map(line => line.split('|').map(value => value.trim()));
-    const validDate = value => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value);
-    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 5 || !validDate(parts[2]) || (parts[3] && !/^https?:\/\//.test(parts[3])))) {
+    if (!parsed.length || parsed.some(parts => !parts[0] || parts.length > 5 || !isValidIsoDate(parts[2] ?? '') || (parts[3] && !/^https?:\/\//.test(parts[3])))) {
       return 'Use: Title | Platform | YYYY-MM-DD | https://link | Notes (date and URL optional).';
     }
     local.customHackathons.push(...parsed.map(([title,platform = 'Custom',submit = '',source = '',note = '']) => ({
@@ -971,6 +989,14 @@ function showTwitterLinkedin() {
         return {
           title:row.title,
           badges:[[row.category,''],[row.verified === false ? 'Local note' : 'Verified',row.verified === false ? 'review' : 'verified']],
+          mapBtn:createMapButton({
+            sourceId:'social:' + row.key,
+            title:row.title,
+            parentId:row.custom ? row.key : 'social-' + row.order,
+            due:row.deadline || '',
+            note:[row.notes,row.strategy].filter(Boolean).join(' — '),
+            onMapped:() => renderRows()
+          }),
           subtitle:row.notes || '',
           reward:row.strategy ? 'Strategy: ' + row.strategy : '',
           deadlineText:row.deadline ? displayDate(row.deadline) + (left ? ' · ' + left : '') : 'Rolling / check portal',
@@ -1068,6 +1094,8 @@ function showStudy(openId) {
   panel.append(studyStratWrap);
 
   const collabStatusLabels = {planning:'Topic TBD / Planning',review:'Lit review',experiments:'Experiments',drafting:'Drafting',submitted:'Submitted / Published'};
+  const namedCollabCount = researchCollaborations.filter(c => Boolean(local.collabDetails[c.id]?.paperTitle)).length;
+  const openCollabCount = researchCollaborations.filter(c => (local.collabStatus[c.id] ?? c.status) !== 'submitted').length;
   const collabCards = researchCollaborations.map(collab => {
     const saved = local.collabDetails[collab.id] ?? {};
     const paperTitle = saved.paperTitle || collab.paperTitle;
@@ -1088,8 +1116,16 @@ function showStudy(openId) {
     pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + collab.title + ' to Focus');
     return {
       title:collab.title,
-      badges:[['Research · ' + collab.country,''],['Draft / TBD',status === 'submitted' ? 'done' : 'review']],
+      badges:[['Research · ' + collab.country,''],[saved.paperTitle ? (status === 'submitted' ? 'Submitted' : 'Titled') : 'Draft / TBD',status === 'submitted' ? 'done' : saved.paperTitle ? 'verified' : 'review']],
       pin,
+      mapBtn:createMapButton({
+        sourceId:uid,
+        title:collab.title,
+        parentId:collab.id,
+        due:deadline,
+        note:paperTitle + ' — ' + collab.strategy,
+        onMapped:() => render('study','research-collabs')
+      }),
       subtitle:notes || collab.strategy,
       reward:'Paper: ' + paperTitle,
       deadlineText:deadline ? 'Target: ' + displayDate(deadline) + ' · ' + venue : venue,
@@ -1099,17 +1135,16 @@ function showStudy(openId) {
       primaryUrl:url
     };
   });
-  const collabBox = note('Research collaborations · France (Mathilde & Sophia)','2 papers · topic TBD',true);
+  const collabBox = note('Research collaborations · France (Mathilde & Sophia)',`${namedCollabCount}/${researchCollaborations.length} titled · ${openCollabCount} active`,true);
   collabBox.id = 'research-collabs';
   collabBox.open = !openId || openId === 'research-collabs';
   collabBox.append(renderOppCards(collabCards));
   addForm(collabBox,'Update paper details in plain text','mathilde or sophia | Paper title | Venue (e.g. NeurIPS Workshop) | YYYY-MM-DD | https://overleaf-or-repo | Notes',lines => {
     const parsed = lines.map(line => line.split('|').map(v => v.trim()));
-    const validDate = v => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v);
     for (const parts of parsed) {
       const who = (parts[0] ?? '').toLowerCase();
       const targetId = who.includes('mathilde') ? 'collab-mathilde' : who.includes('sophia') ? 'collab-sophia' : '';
-      if (!targetId || !parts[1] || !validDate(parts[3] ?? '') || (parts[4] && !/^https?:\/\//.test(parts[4]))) {
+      if (!targetId || !parts[1] || !isValidIsoDate(parts[3] ?? '') || (parts[4] && !/^https?:\/\//.test(parts[4]))) {
         return 'Use: Mathilde (or Sophia) | Paper title | Target venue | YYYY-MM-DD (optional) | https://link (optional) | Notes';
       }
       local.collabDetails[targetId] = {
@@ -1152,8 +1187,7 @@ function showStudy(openId) {
     }),'No study tasks yet. Add one below.'));
     addForm(box,'Add study notes in plain text','Topic or assignment | YYYY-MM-DD | Notes',lines => {
       const parsed = lines.map(line => line.split('|').map(value => value.trim()));
-      const valid = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
-      if (!parsed.length || parsed.some(([name,date,...rest]) => !name || (date && !valid(date)) || rest.length > 1)) return 'Use one task per line. A due date, if entered, must be YYYY-MM-DD.';
+      if (!parsed.length || parsed.some(([name,date='',...rest]) => !name || !isValidIsoDate(date) || rest.length > 1)) return 'Use one task per line. A due date, if entered, must be YYYY-MM-DD.';
       local.study.push(...parsed.map(([title,date='',notes='']) => ({id:'study-' + crypto.randomUUID(),track,title,date,notes,done:false})));
     });
     panel.append(box);
@@ -1161,7 +1195,8 @@ function showStudy(openId) {
 }
 function radarTimestamp(value) {
   if (!value) return Infinity;
-  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T23:59:59+05:30' : value).valueOf();
+  const ts = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T23:59:59+05:30' : value).valueOf();
+  return Number.isFinite(ts) ? ts : Infinity;
 }
 function collectRadarItems(now = Date.now()) {
   const items = [];
@@ -1333,6 +1368,7 @@ function collectRadarItems(now = Date.now()) {
   );
   return items;
 }
+const radarUi = {mode:'actionable',q:''};
 function showRadar() {
   const panel = $('content');
   if (message) panel.append(element('p',message,'form-alert'));
@@ -1366,7 +1402,6 @@ function showRadar() {
   track.append(fill);
   progressWrap.append(progressMeta,track);
 
-  let mode = 'actionable';
   const chipBar = element('div','','chip-bar');
   const chipDefs = [
     ['actionable','Actionable now'],
@@ -1379,6 +1414,7 @@ function showRadar() {
   ];
   const search = element('input');
   search.type = 'search';
+  search.value = radarUi.q;
   search.placeholder = 'Search deadlines, programs, or notes…';
   search.setAttribute('aria-label','Search catch-up radar');
   const countLabel = element('span','','meta');
@@ -1400,8 +1436,7 @@ function showRadar() {
     const parts = quickInput.value.split('|').map(v => v.trim());
     let [title = '',date = '',url = '',notes = ''] = parts;
     if (/^https?:\/\//.test(date) && !url) { url = date; date = ''; }
-    const validDate = !date || (/^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date);
-    if (!title || parts.length > 4 || !validDate || (url && !/^https?:\/\//.test(url))) {
+    if (!title || parts.length > 4 || !isValidIsoDate(date) || (url && !/^https?:\/\//.test(url))) {
       quickAlert.textContent = 'Format: Title | YYYY-MM-DD | https://link | Notes (date and link optional).';
       return;
     }
@@ -1422,19 +1457,19 @@ function showRadar() {
   const bucketLabel = {urgent:'Due ≤ 48h',soon:'This week',upcoming:'Upcoming',verify:'Verify',rolling:'Rolling',closed:'Closed',done:'Done'};
   const bucketClass = {urgent:'urgent',soon:'soon',upcoming:'upcoming',verify:'review',rolling:'',closed:'closed',done:'done'};
   function visible() {
-    const q = search.value.trim().toLowerCase();
+    const q = radarUi.q.trim().toLowerCase();
     return items.filter(item => {
       const pinned = local.focusIds.includes(item.uid);
-      const modeOk = mode === 'all' ? true :
-        mode === 'actionable' ? !item.done && item.bucket !== 'closed' :
-        mode === 'focus' ? pinned && !item.done :
-        item.bucket === mode;
+      const modeOk = radarUi.mode === 'all' ? true :
+        radarUi.mode === 'actionable' ? !item.done && item.bucket !== 'closed' :
+        radarUi.mode === 'focus' ? pinned && !item.done :
+        item.bucket === radarUi.mode;
       return modeOk && [item.title,item.source,item.note,bucketLabel[item.bucket]].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }
   let selectedRadarUid = null;
   function renderRows() {
-    for (const chip of chipBar.children) chip.setAttribute('aria-pressed',String(chip.dataset.mode === mode));
+    for (const chip of chipBar.children) chip.setAttribute('aria-pressed',String(chip.dataset.mode === radarUi.mode));
     const rows = visible();
     countLabel.textContent = rows.length + ' of ' + items.length + ' tracked';
     if (cardMode) {
@@ -1455,6 +1490,14 @@ function showRadar() {
           jump:item.jump,
           badges:[[bucketLabel[item.bucket],bucketClass[item.bucket]],[item.source.split(' · ')[0],'']],
           pin,
+          mapBtn:createMapButton({
+            sourceId:item.uid,
+            title:item.title,
+            parentId:mapParentForUid(item.uid),
+            due:item.deadline || '',
+            note:item.note || '',
+            onMapped:() => renderRows()
+          }),
           subtitle:item.source,
           reward:item.note || '',
           deadlineText:item.deadline ? displayDate(item.deadline) + (left ? ' · ' + left : '') : 'Rolling / open',
@@ -1511,12 +1554,12 @@ function showRadar() {
     }),'Nothing matches this filter. Switch chips above to view all items.'));
   }
   for (const [key,label] of chipDefs) {
-    const chip = button(label,() => { mode = key; renderRows(); });
+    const chip = button(label,() => { radarUi.mode = key; renderRows(); });
     chip.className = 'chip';
     chip.dataset.mode = key;
     chipBar.append(chip);
   }
-  search.addEventListener('input',renderRows);
+  search.addEventListener('input',() => { radarUi.q = search.value; renderRows(); });
   const headActions = element('div','','panel-actions');
   headActions.append(viewSwitch(() => render('radar')),button('Download CSV',() => csv('dayboard-catchup-radar.csv',[
     ['Focus','Urgency','Item','Source','Deadline','Status','Link','Notes'],
@@ -1595,6 +1638,14 @@ function showNichePro() {
           title:row.title,
           badges:[[row.domain,''],[row.custom ? 'Local entry' : 'Verified',row.custom ? 'review' : 'verified']],
           pin,
+          mapBtn:createMapButton({
+            sourceId:uid,
+            title:row.title,
+            parentId:'niche-' + row.id,
+            due:row.deadline || '',
+            note:row.funding + ' — ' + row.strategy,
+            onMapped:() => renderRows()
+          }),
           subtitle:row.strategy,
           reward:row.funding,
           deadlineText:row.deadline ? 'Deadline: ' + displayDate(row.deadline) + (left ? ' · ' + left : '') : 'Rolling / cycle-based',
@@ -1634,7 +1685,7 @@ function showNichePro() {
         renderRows();
         document.getElementById(toggleId)?.focus({preventScroll:true});
       }));
-      titleBox.append(element('span',row.custom ? 'Local entry' : 'Verified · ' + (row.checked ?? '2026-12-09'),'meta'));
+      titleBox.append(element('span',row.custom ? 'Local entry' : (row.checked ? 'Verified · ' + row.checked : 'Verified source'),'meta'));
       const fundingBox = element('div',row.funding);
       if (row.deadline) {
         const left = formatCountdown(row.deadline);
@@ -1864,20 +1915,14 @@ function showAtlas(initialTrack) {
         pin.className = 'pin-btn';
         pin.setAttribute('aria-pressed',String(pinned));
         pin.setAttribute('aria-label',(pinned ? 'Unpin ' : 'Pin ') + row.title + ' to Focus');
-        const mapped = mapTaskExists(uid);
-        const mapBtn = button(mapped ? '✓ Mapped' : '◈ + Map',() => {
-          if (mapped) { location.hash = '#map'; return; }
-          pushItemToMap({
-            sourceId:uid,
-            title:row.title,
-            parentId:row.custom ? 'atlas-track-' + row.track : 'atlas-' + row.id,
-            due:row.deadline || '',
-            note:(row.reward ? row.reward + ' — ' : '') + (row.playbook || '')
-          });
-          renderRows();
+        const mapBtn = createMapButton({
+          sourceId:uid,
+          title:row.title,
+          parentId:'atlas-' + row.id,
+          due:row.deadline || '',
+          note:(row.reward ? row.reward + ' — ' : '') + (row.playbook || ''),
+          onMapped:() => renderRows()
         });
-        mapBtn.className = 'map-push-btn';
-        if (mapped) mapBtn.dataset.mapped = 'true';
         const drawerOpen = selectedAtlasId === row.id;
         const timeMeta = row.deadline ? 'Target: ' + displayDate(row.deadline) + (formatCountdown(row.deadline) ? ' · ' + formatCountdown(row.deadline) : '') : row.cadence;
         return {
@@ -1989,7 +2034,7 @@ function showAtlas(initialTrack) {
       return 'Use: Title | track-id | Reward | YYYY-MM-DD or Cadence | https://link | Next action.';
     }
     local.atlasCustom.push(...parsed.map(([title,track = 'research-labs',reward = 'Opportunity',cadenceOrDate = 'Rolling',url = '',playbook = '']) => {
-      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(cadenceOrDate);
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(cadenceOrDate) && isValidIsoDate(cadenceOrDate);
       return {
         id:'atlas-custom-' + crypto.randomUUID(),
         track:trackById.has(track) ? track : 'research-labs',
@@ -2133,20 +2178,23 @@ for (const [id,name,caption,icon] of sections) {
 function updateOverview() {
   const now = Date.now();
   const currentEvents = getEvents(now);
-  const first = currentEvents.find(row => row.rank === 1);
-  $('next').href = first ? '#hackathons/' + first.id : '#hackathons';
-  $('next-name').textContent = first?.title ?? 'No upcoming deadline';
-  const nextDeadline = first ? nextAction(first) : '';
+  const radarItems = collectRadarItems(now);
+  const nextRadar = radarItems.find(item => !item.done && Number.isFinite(item.ts) && item.ts >= now && item.bucket !== 'verify');
+  const firstHack = currentEvents.find(row => row.rank === 1);
+  const nextEntry = nextRadar ?? firstHack;
+  $('next').href = nextRadar ? nextRadar.jump : (firstHack ? '#hackathons/' + firstHack.id : '#radar');
+  $('next-name').textContent = nextEntry?.title ?? 'No upcoming deadline';
+  const nextDeadline = nextRadar ? nextRadar.deadline : (firstHack ? nextAction(firstHack) : '');
   const countdown = nextDeadline ? formatCountdown(nextDeadline,now) : '';
-  $('next-date').textContent = first ? displayDate(nextDeadline) + (countdown ? ' · ' + countdown : '') : '';
+  $('next-date').textContent = nextEntry ? displayDate(nextDeadline) + (countdown ? ' · ' + countdown : '') : '';
   const upcomingCount = currentEvents.filter(row => row.status === 'upcoming').length;
   const totalOrgs = featuredOrganizations.length + programOrganizations.length + local.organizations.length;
   const totalBugs = 1 + local.bugBounties.length;
-  const openStudy = local.study.filter(row => !row.done).length;
+  const openStudy = local.study.filter(row => !row.done).length + researchCollaborations.filter(c => (local.collabStatus[c.id] ?? c.status) !== 'submitted').length;
+  const totalStudyItems = local.study.length + researchCollaborations.length;
   const totalSocial = twitterLinkedinPrograms.length + local.twitterLinkedin.length;
   const verifySocial = twitterLinkedinPrograms.filter(row => (local.twitterLinkedinStatus['builtin-' + row.order] ?? row.status) === 'review').length +
     local.twitterLinkedin.filter((row,idx) => (local.twitterLinkedinStatus[row.id ?? ('custom-' + idx)] ?? row.status) === 'review').length;
-  const radarItems = collectRadarItems(now);
   const focusCount = radarItems.filter(item => local.focusIds.includes(item.uid) && !item.done).length;
   const urgentCount = radarItems.filter(item => item.bucket === 'urgent').length;
   const actionableUpcoming = radarItems.filter(item => !item.done && Number.isFinite(item.ts) && item.ts >= now).length;
@@ -2159,7 +2207,7 @@ function updateOverview() {
     'hackathons':upcomingCount + ' upcoming · ' + currentEvents.length + ' total',
     'open-source':totalOrgs + ' orgs · ' + programs.length + ' programs',
     'bug-bounty':totalBugs + (totalBugs === 1 ? ' program' : ' programs'),
-    'study':openStudy + ' open · ' + local.study.length + ' tasks',
+    'study':openStudy + ' active · ' + totalStudyItems + ' items',
     'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : ''),
     'niche-pro':totalNiche + ' programs' + (activeNiche ? ' · ' + activeNiche + ' active' : ''),
     'atlas':totalAtlas + ' across ' + atlasTracks.length + ' tracks' + (activeAtlas ? ' · ' + activeAtlas + ' active' : ''),
@@ -2203,8 +2251,8 @@ window.addEventListener('storage',event => {
 });
 setInterval(() => {
   if (!document.hidden) updateOverview();
-},30000);
-$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],atlasTracks,atlasOpportunities:[...atlasOpportunities,...local.atlasCustom],organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
+},10000);
+$('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,programBriefs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],atlasTracks,atlasOpportunities:[...atlasOpportunities,...local.atlasCustom],researchCollaborations,bugBountyStrategies,studyStrategies,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
 
 const github = $('github');
 const githubForm = $('github-form');

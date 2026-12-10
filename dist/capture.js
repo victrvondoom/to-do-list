@@ -58,7 +58,7 @@ function suggestedParent(title, graph, target) {
   if (/\b(?:cantina|sherlock|codehawks|patch rewards|security audit|bug bounty)\b/.test(text)) matches.add('atlas-track-security-audits');
   if (/\b(?:cfp|kubecon|indiafoss|write for donations|lwn)\b/.test(text)) matches.add('atlas-track-speaking-writing');
   if (/\b(?:neurips|usenix|black hat|travel grant|scholarship)\b/.test(text)) matches.add('atlas-track-travel-grants');
-  if (/\b(?:emergent ventures|1517|medici|github sponsors|gradcapital|south park commons|z fellows|entrepreneur first)\b/.test(text)) matches.add('atlas-track-founder-grants');
+  if (/\b(?:emergent ventures|1517|medici|github sponsors|gradcapital|south park commons|z fellows|entrepreneur first|y combinator|yc|work at a startup|a16z|speedrun|andreessen)\b/.test(text)) matches.add('atlas-track-founder-grants');
   if (/\b(?:c4gt|govtech|sisfs|seed fund|mozilla fellowship)\b/.test(text)) matches.add('atlas-track-civic-public-goods');
   if (/\b(?:tiny tapeout|shakti|risc v|hackaday|asic|space apps|nasa)\b/.test(text)) matches.add('atlas-track-hardware-silicon');
   if (/\b(?:student pack|aws activate|cloud credits|vercel oss|cloudflare|alexandria|modal|nvidia inception)\b/.test(text)) matches.add('atlas-track-compute-credits');

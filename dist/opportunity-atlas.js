@@ -470,6 +470,51 @@ export const atlasOpportunities = [
     playbook:'Strong path if graduating into deep tech; join with high-spike AI/systems/security engineering edge.',
     url:'https://www.joinef.com/'
   },
+  {
+    id:'y-combinator-spring-2027',
+    track:'founder-grants',
+    title:'Y Combinator (Spring / Summer / Fall 2027 Batches)',
+    benefitType:'Stipend / Fellowship',
+    reward:'$500,000 USD ($125k for 7% post-money SAFE + $375k uncapped MFN SAFE) · SF in-person',
+    cadence:'Spring 2027 deadline: Feb 15, 2027 (Demo Day Jun 16) · Summer: Apr 26 · Fall: Jul 26',
+    deadline:'2027-02-15',
+    eligibility:['India-eligible','Global Remote'],
+    playbook:'Rolling reviews ahead of Feb 15 cutoff: ship a live product, crisp 1-minute founder demo video, and clear evidence of technical speed & user pull.',
+    url:'https://www.ycombinator.com/'
+  },
+  {
+    id:'yc-work-at-a-startup',
+    track:'founder-grants',
+    title:'Y Combinator · Work at a Startup (SWE & Internships)',
+    benefitType:'Stipend / Fellowship',
+    reward:'Direct engineering & internship openings across funded YC startups (one profile → 100s of startups)',
+    cadence:'Rolling · active software engineering & internship openings year-round',
+    eligibility:['India-eligible','Students','Global Remote'],
+    playbook:'Keep one unified Work at a Startup profile synced with terishim.com and pinned systems/AI repositories for direct founder outreach.',
+    url:'https://www.workatastartup.com/jobs?job_types=internship&roles=sw_eng'
+  },
+  {
+    id:'a16z-speedrun',
+    track:'founder-grants',
+    title:'a16z Speedrun Accelerator',
+    benefitType:'Stipend / Fellowship',
+    reward:'Up to $1,000,000 ($500k for 10% SAFE + $500k follow-on) + $10M+ cloud/AI/software partner perks',
+    cadence:'SR008 residency Feb 1 – Apr 18, 2027 (closed Nov 1, 2026) · rolling review for next 2027 cycle',
+    eligibility:['India-eligible','Global Remote'],
+    playbook:'Build a category-defining AI infra, developer tool, or interactive software product and apply early for the next 2027 residency review.',
+    url:'https://speedrun.a16z.com'
+  },
+  {
+    id:'a16z-alpha-fellowship',
+    track:'founder-grants',
+    title:'a16z Speedrun Alpha Fellowship & Talent Track',
+    benefitType:'Stipend / Fellowship',
+    reward:'Founder Track: up to $250k + auto Speedrun final interview · Talent Track: a16z portfolio roles (171k+ network)',
+    cadence:'Rolling · for technical students, dropouts & recent grads (pre-idea / pre-team welcome)',
+    eligibility:['India-eligible','Students','Global Remote'],
+    playbook:'Ideal student entry point into Andreessen Horowitz: pitch hackathon/OSS prototypes for Founder Track or join portfolio startups via Talent Track.',
+    url:'https://speedrun.a16z.com'
+  },
 
   // Public Goods, GovTech & Seed Schemes
   {

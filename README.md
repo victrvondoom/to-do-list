@@ -11,7 +11,7 @@ All workspace views run inside one unified interface (`dist/index.html`) backed 
 - **Catch-up Radar (`#radar`)** — Unified deadline queue across hackathons, fellowships, grants, study tasks, and research collaborations with urgency buckets (`≤ 48h`, `This week`, `Upcoming`, `Needs verify`), `★` Focus pinning, inline status updates, quick-add, and 1-click `◈ + Map` sync.
 - **Hackathons (`#hackathons`)** — 21 tracked hackathons across Devpost, HackCulture, Unstop, and organizer portals with IST cutoffs, prize breakdowns, judging-aligned winning strategies, and 3-step submission checklists.
 - **Open Source Contributions (`#open-source`)** — Program briefs & entry strategies for all 7 programs (`Google Summer of Code`, `Summer of Bitcoin`, `MLH Fellowship`, `Outreachy`, `LFX Mentorship`, `Season of KDE`, `Regular open source contributions`), 107 curated organizations, AOSSIE contributor forensics, and the Summer of Bitcoin tracker.
-- **Opportunity Atlas (`#atlas`)** — 12 tracks and 57 source-verified opportunities beyond hackathons and standard OSS:
+- **Opportunity Atlas (`#atlas`)** — 12 tracks and 61 source-verified opportunities beyond hackathons and standard OSS:
   1. Research Labs & Academic (`CERN`, `ETH Zurich SSRF`, `Summer@EPFL`, `OIST`, `Mitacs`, `DAAD WISE`, `IASc–INSA–NASI`, `IITK SURGE`)
   2. Kernel, Compilers & Deep Systems (`LFX Mentorship`, `LLVM`, `Julia JSoC`, `FreeBSD Grants`)
   3. Quant, Trading & Math Finance (`WorldQuant BRAIN IQC`, `IMC Prosperity`, `Optiver Ready Trader Go`, `Jane Street ETC`)
@@ -19,7 +19,7 @@ All workspace views run inside one unified interface (`dist/index.html`) backed 
   5. Security Audits, Bounties & Red Teams (`Cantina`, `Sherlock`, `CodeHawks`, `Google Patch Rewards`)
   6. CFPs & Paid Technical Writing (`IndiaFOSS`, `KubeCon`, `DigitalOcean Write for DOnations`, `LWN.net`)
   7. Conference Travel Grants & Symposia (`NeurIPS`, `USENIX`, `Black Hat`, `CNCF Dan Kohn`)
-  8. Micro-Grants & Venture Fellowships (`Emergent Ventures`, `1517 Medici`, `GitHub Sponsors`, `gradCapital`, `South Park Commons`, `Z Fellows`, `Entrepreneur First India`)
+  8. Micro-Grants & Venture Fellowships (`Emergent Ventures`, `1517 Medici`, `GitHub Sponsors`, `gradCapital`, `South Park Commons`, `Z Fellows`, `Entrepreneur First India`, `Y Combinator`, `YC Work at a Startup`, `a16z Speedrun`, `a16z Alpha Fellowship`)
   9. Public Goods, GovTech & Seed Schemes (`Code for GovTech (C4GT)`, `Startup India SISFS`, `Mozilla Fellowships`)
   10. Hardware, Space & RISC-V Silicon (`Tiny Tapeout`, `SHAKTI RISC-V`, `Hackaday Prize`, `NASA Space Apps`)
   11. Cloud, GPU & OSS Credits (`GitHub Student Pack`, `Google Cloud Edu/Research`, `AWS Activate`, `Vercel OSS`, `Cloudflare Alexandria`, `Modal for Academics`, `NVIDIA Inception`)
@@ -83,7 +83,7 @@ To activate public Pages hosting on GitHub for the first time:
 | `dist/capture.js` | Plain-text hierarchical capture parser and relation extraction |
 | `dist/storage.js` | Browser workspace persistence, live sync, and curated progression bridges |
 | `dist/opportunities.js`, `dist/event-details.js` | Programs, hackathons, judging strategies, social items, niche/pro, collabs, and date helpers |
-| `dist/opportunity-atlas.js` | 12-track, 57-item Opportunity Atlas catalog and schema validator |
+| `dist/opportunity-atlas.js` | 12-track, 61-item Opportunity Atlas catalog and schema validator |
 | `dist/organizations.js`, `dist/selection-research.js` | 107 curated open-source orgs and AOSSIE contributor forensics |
 | `dist/sob-data.js`, `dist/sob-tracker.js` | Summer of Bitcoin archive dataset and tracker UI |
 | `dist/globe.js`, `dist/assets/` | Dotted world clock globe (`Natural Earth`) and local SVG icons |

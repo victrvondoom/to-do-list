@@ -200,7 +200,10 @@ function builtInRefs() {
     'atlas-usenix-grants': [{label:'Hive Forensics (AI Agents / Knolo)',target:'social-12',kind:'related'},{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}],
     'atlas-neurips-aid': [{label:'Research Paper Collaboration · Mathilde (France)',target:'collab-mathilde',kind:'related'},{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}],
     'atlas-eth-ssrf': [{label:'Research Paper Collaboration · Mathilde (France)',target:'collab-mathilde',kind:'related'}],
-    'atlas-summer-epfl': [{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}]
+    'atlas-summer-epfl': [{label:'Research Paper Collaboration · Sophia (France)',target:'collab-sophia',kind:'related'}],
+    'atlas-y-combinator-spring-2027': [{label:'gradCapital ($40k Seed + Atomic Grants)',target:'atlas-gradcapital-india',kind:'related'},{label:'Z Fellows Accelerator',target:'atlas-z-fellows',kind:'related'}],
+    'atlas-a16z-speedrun': [{label:'a16z Speedrun Alpha Fellowship & Talent Track',target:'atlas-a16z-alpha-fellowship',kind:'after'}],
+    'atlas-a16z-alpha-fellowship': [{label:'Y Combinator · Work at a Startup (SWE & Internships)',target:'atlas-yc-work-at-a-startup',kind:'related'}]
   };
 }
 

@@ -67,14 +67,11 @@ node tests/verify.mjs
 
 ---
 
-## Deploy to GitHub Pages
+## Hosting
 
-This repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which runs `node tests/verify.mjs` on every push to `main` and deploys `dist/` to GitHub Pages.
+Dayboard is hosted on Vercel: https://to-do-list-jet-omega.vercel.app (static `dist/`, no build step).
 
-To activate public Pages hosting on GitHub for the first time:
-1. Open your repository **Settings → Pages**.
-2. Set **Source** to **GitHub Actions**.
-3. Re-run the **Deploy Dayboard to GitHub Pages** workflow if needed.
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml) runs `node tests/verify.mjs` on every push and pull request. It does not deploy.
 
 ---
 
@@ -95,7 +92,7 @@ To activate public Pages hosting on GitHub for the first time:
 | `dist/sob-data.js`, `dist/sob-tracker.js` | Summer of Bitcoin archive dataset and tracker UI |
 | `dist/globe.js`, `dist/assets/` | Dotted world clock globe (`Natural Earth`) and local SVG icons |
 | `tests/verify.mjs` | Zero-dependency unit, contract, Dijkstra, and DOM verification suite |
-| `.github/workflows/pages.yml` | CI verification and GitHub Pages static deployment workflow |
+| `.github/workflows/verify.yml` | CI verification (tests only; hosting is on Vercel) |
 | `.openai/hosting.json` | ChatGPT Sites static hosting configuration |
 
 ---

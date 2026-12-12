@@ -1,0 +1,862 @@
+{
+  "about": "Dayboard: public, machine-readable state of victrvondoom’s hackathons, repositories and profiles. Private data (mail, registrations, account emails) is never published here; it stays in the owner’s browser.",
+  "generatedAt": "2026-12-12T13:00:30.309Z",
+  "site": "https://to-do-list-jet-omega.vercel.app",
+  "instructionsForAgents": "Act proactively: start with hackathons whose state is \"not-started\" and whose deadline is nearest, then repos with stale pushes before an open deadline. Every new hackathon repo should say “Built for <hackathon name>” in its README so it maps automatically.",
+  "profiles": [
+    {
+      "platform": "GitHub",
+      "handle": "victrvondoom",
+      "url": "https://github.com/victrvondoom",
+      "category": "code"
+    },
+    {
+      "platform": "X (Twitter)",
+      "handle": "@VICTRV0ND00M",
+      "url": "https://x.com/VICTRV0ND00M",
+      "category": "social"
+    },
+    {
+      "platform": "Live dashboard",
+      "handle": "Dayboard",
+      "url": "https://to-do-list-jet-omega.vercel.app",
+      "category": "site"
+    }
+  ],
+  "hackathons": [
+    {
+      "id": "cyberpeace",
+      "title": "CyberPeace Foundation ISR Innovation Hackathon",
+      "platform": "Unstop",
+      "source": "https://api.unstop.com/competitions/cyberpeace-foundation-isr-innovation-hackathon-defence-intelligence-summit-2027-iit-madras-1794097",
+      "deadline": "2026-12-13T18:00:00+05:30",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "hackz",
+      "title": "HackZ’26 · Anna University",
+      "platform": "Unstop",
+      "source": "https://api.unstop.com/hackathons/hackz26-computer-science-and-engineering-association-csea-ceg-anna-university-1776729",
+      "deadline": "2026-12-15",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "iqoo",
+      "title": "iQOO Builders Cup · India Edition",
+      "platform": "Reskilll",
+      "source": "https://iqoobuilderscup.reskilll.com/",
+      "deadline": "2026-12-20",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "tn-police",
+      "title": "TN Police Hackathon 2026",
+      "platform": "Tamil Nadu Police",
+      "source": "https://www.pixnoy.com/post/6713223861335717602020/",
+      "deadline": "2026-12-27",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "zeai",
+      "title": "ZeAI Made in India Hackathon 2027",
+      "platform": "ZeAI Soft",
+      "source": "https://ze-ai-mih.vercel.app/",
+      "deadline": "2027-01-15",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "ey-techathon",
+      "title": "EY Techathon 7.0 · AI for a Billion Voices",
+      "platform": "Unstop",
+      "source": "https://unstop.com/competitions/ey-techathon-70-ey-1839992",
+      "deadline": "2027-01-17T23:59:00+05:30",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "pcbway",
+      "title": "PCBWay 9th Project Design Contest",
+      "platform": "PCBWay",
+      "source": "https://www.pcbway.com/activity/9th-project-design-contest.html",
+      "deadline": "2027-01-24",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "hackout",
+      "title": "HackOut! 2027",
+      "platform": "Devpost",
+      "source": "https://hackout-branchout.devpost.com/",
+      "deadline": "2027-01-31T23:59:00-05:00",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "aicd",
+      "title": "AICD Global Hackathon 2027",
+      "platform": "AI Community Days",
+      "source": "https://aicommunitydays.ai/hackathon",
+      "deadline": "2027-02-07T23:59:00+01:00",
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "slay",
+      "title": "SLAY HACKS",
+      "platform": "Devpost",
+      "source": "https://slayy-hacks.devpost.com/rules",
+      "deadline": null,
+      "open": true,
+      "state": "not-started",
+      "repos": []
+    },
+    {
+      "id": "neo4j",
+      "title": "Relate by Neo4j Hackathon",
+      "platform": "Devpost",
+      "source": "https://relate.devpost.com/details/dates",
+      "deadline": "2026-12-11T18:00:00-08:00",
+      "open": false,
+      "state": "started",
+      "repos": [
+        {
+          "name": "Neo4js",
+          "url": "https://github.com/victrvondoom/Neo4js",
+          "pushed": "2026-12-11T17:11:02Z",
+          "evidence": "repo name"
+        },
+        {
+          "name": "Relate-by-Neo4j-Hackathon",
+          "url": "https://github.com/victrvondoom/Relate-by-Neo4j-Hackathon",
+          "pushed": "2026-11-12T17:55:19Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "shakti",
+      "title": "Hack ShaktiDB",
+      "platform": "IITM Pravartak",
+      "source": "https://shaktidb.iitmpravartak.net/hackathon/",
+      "deadline": "2026-12-14",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "HACK-SHAKTIDB",
+          "url": "https://github.com/victrvondoom/HACK-SHAKTIDB",
+          "pushed": "2026-12-10T04:35:22Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "qnx",
+      "title": "QNX Global Hackathon",
+      "platform": "Devpost",
+      "source": "https://qnx.devpost.com/details/dates",
+      "deadline": "2026-12-15T14:00:00-05:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "QNX-Global-Hack",
+          "url": "https://github.com/victrvondoom/QNX-Global-Hack",
+          "pushed": "2026-11-05T07:54:21Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "silicon-valley",
+      "title": "Silicon Valley Buildathon",
+      "platform": "Devpost",
+      "source": "https://silicon-valley-buildathon.devpost.com/details/dates",
+      "deadline": "2026-12-15T23:45:00-05:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "silicon-valley-buildathon-",
+          "url": "https://github.com/victrvondoom/silicon-valley-buildathon-",
+          "pushed": "2026-12-12T10:55:46Z",
+          "evidence": "repo name"
+        },
+        {
+          "name": "Silicon-Valley-Buildathon",
+          "url": "https://github.com/victrvondoom/Silicon-Valley-Buildathon",
+          "pushed": "2026-11-12T17:56:34Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "adaptive",
+      "title": "Adaptive Intelligence Challenge",
+      "platform": "HackCulture",
+      "source": "https://hackculture.io/hackathons/adaptive-intelligence-challenge",
+      "deadline": "2026-12-17",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "adaptation-challenge",
+          "url": "https://github.com/victrvondoom/adaptation-challenge",
+          "pushed": "2026-12-11T13:57:07Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "hetic",
+      "title": "AI Agents for Founders Challenge · HETIC 2026",
+      "platform": "Devpost",
+      "source": "https://ai-agents-founders-hetic-26.devpost.com/details/dates",
+      "deadline": "2026-12-18T17:00:00+01:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "HETIC---AI-AGENTS-FOR-FOUNDERS",
+          "url": "https://github.com/victrvondoom/HETIC---AI-AGENTS-FOR-FOUNDERS",
+          "pushed": "2026-11-10T10:32:36Z",
+          "evidence": "repo name"
+        },
+        {
+          "name": "HETIC-2026",
+          "url": "https://github.com/victrvondoom/HETIC-2026",
+          "pushed": "2026-11-03T10:13:07Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "aadhaar",
+      "title": "Aadhaar VC ID’athon 2.0",
+      "platform": "UIDAI",
+      "source": "https://eventopia.in/event/aadhaar-vc-id-athon-2-0-2027-01-28-ipg",
+      "deadline": "2026-12-20",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "id-aathar",
+          "url": "https://github.com/victrvondoom/id-aathar",
+          "pushed": "2026-12-12T12:12:20Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "arbiter",
+      "title": "Arbiter Hacks V1",
+      "platform": "Devpost",
+      "source": "https://arbiter-hacks-v1.devpost.com/details/dates",
+      "deadline": "2026-12-20T21:00:00-08:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "Arbiter-Hacks",
+          "url": "https://github.com/victrvondoom/Arbiter-Hacks",
+          "pushed": "2026-11-03T10:17:56Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "codegeist",
+      "title": "Codegeist 2026",
+      "platform": "Devpost",
+      "source": "https://codegeist2026.devpost.com/details/dates",
+      "deadline": "2026-12-22T12:00:00-08:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "CONTEXT-COURT---ATLASSIAN",
+          "url": "https://github.com/victrvondoom/CONTEXT-COURT---ATLASSIAN",
+          "pushed": "2026-11-10T10:30:52Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "agentic-web",
+      "title": "Open Agentic Web Challenge",
+      "platform": "Devpost",
+      "source": "https://cognizant-agenticweb.devpost.com/details/dates",
+      "deadline": "2027-01-11T08:00:00-08:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "Open-Agentic-Web-Challenge",
+          "url": "https://github.com/victrvondoom/Open-Agentic-Web-Challenge",
+          "pushed": "2026-11-12T17:55:33Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "contextcon",
+      "title": "ContextCon: Remember Everything",
+      "platform": "HackerEarth",
+      "source": "https://www.hackerearth.com/lp/challenges/contextcon",
+      "deadline": "2027-01-17T23:59:00-08:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "ContextCon-2027",
+          "url": "https://github.com/victrvondoom/ContextCon-2027",
+          "pushed": "2026-11-23T09:18:15Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "twilio",
+      "title": "Twilio Voice AI Hackathon",
+      "platform": "Devpost",
+      "source": "https://twilio.devpost.com/details/dates",
+      "deadline": "2027-01-25T17:00:00-08:00",
+      "open": true,
+      "state": "started",
+      "repos": [
+        {
+          "name": "twilio",
+          "url": "https://github.com/victrvondoom/twilio",
+          "pushed": "2026-12-11T17:43:33Z",
+          "evidence": "repo name"
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "title": "Climate Tech Incubator 2.0",
+      "platform": "Villgro / MBRDI",
+      "source": "https://climatetechincubator.villgroapps.org/",
+      "deadline": "2026-12-10",
+      "open": false,
+      "state": "missed",
+      "repos": []
+    }
+  ],
+  "untrackedHackathonRepos": [
+    {
+      "name": "seed-global-hackathon",
+      "url": "https://github.com/victrvondoom/seed-global-hackathon",
+      "pushed": "2026-12-02T00:45:36Z",
+      "builtFor": "seed global hackathon"
+    },
+    {
+      "name": "FLY.IO-HACKSGIVING",
+      "url": "https://github.com/victrvondoom/FLY.IO-HACKSGIVING",
+      "pushed": "2026-11-28T08:50:57Z",
+      "builtFor": "FLY.IO HACKSGIVING"
+    },
+    {
+      "name": "RL-GYM-HACK-PROTOTYPE",
+      "url": "https://github.com/victrvondoom/RL-GYM-HACK-PROTOTYPE",
+      "pushed": "2026-11-24T08:49:16Z",
+      "builtFor": "RL GYM HACK PROTOTYPE"
+    },
+    {
+      "name": "Global-AI-Hackathon",
+      "url": "https://github.com/victrvondoom/Global-AI-Hackathon",
+      "pushed": "2026-11-21T05:45:39Z",
+      "builtFor": "Global AI Hackathon"
+    },
+    {
+      "name": "Payment-Reconciliation",
+      "url": "https://github.com/victrvondoom/Payment-Reconciliation",
+      "pushed": "2026-11-17T20:13:40Z",
+      "builtFor": "Payment Reconciliation"
+    },
+    {
+      "name": "Reddit-s-Game-of-the-Day-Hackathon",
+      "url": "https://github.com/victrvondoom/Reddit-s-Game-of-the-Day-Hackathon",
+      "pushed": "2026-11-12T17:55:45Z",
+      "builtFor": "Reddit s Game of the Day Hackathon"
+    },
+    {
+      "name": "DAYOPS---Startup-Buildathon-India-2026",
+      "url": "https://github.com/victrvondoom/DAYOPS---Startup-Buildathon-India-2026",
+      "pushed": "2026-11-10T16:44:36Z",
+      "builtFor": "DAYOPS Startup Buildathon India 2026"
+    },
+    {
+      "name": "Kidney-AI-Discovery-Challenge",
+      "url": "https://github.com/victrvondoom/Kidney-AI-Discovery-Challenge",
+      "pushed": "2026-11-08T17:07:16Z",
+      "builtFor": "Kidney AI Discovery Challenge"
+    },
+    {
+      "name": "ODSC-Nebius-Hackathon",
+      "url": "https://github.com/victrvondoom/ODSC-Nebius-Hackathon",
+      "pushed": "2026-11-05T08:11:14Z",
+      "builtFor": "ODSC Nebius Hackathon"
+    },
+    {
+      "name": "AWS-MSP-AI-Hackathon",
+      "url": "https://github.com/victrvondoom/AWS-MSP-AI-Hackathon",
+      "pushed": "2026-11-05T07:48:55Z",
+      "builtFor": "AWS MSP AI Hackathon"
+    },
+    {
+      "name": "Festive-Hacks",
+      "url": "https://github.com/victrvondoom/Festive-Hacks",
+      "pushed": "2026-11-03T18:09:55Z",
+      "builtFor": "Festive Hacks"
+    },
+    {
+      "name": "Alipay-AI-Payment-PAYATHON",
+      "url": "https://github.com/victrvondoom/Alipay-AI-Payment-PAYATHON",
+      "pushed": "2026-11-03T10:17:21Z",
+      "builtFor": "Alipay AI Payment PAYATHON"
+    },
+    {
+      "name": "SafeSpace-Hacks",
+      "url": "https://github.com/victrvondoom/SafeSpace-Hacks",
+      "pushed": "2026-11-03T10:15:39Z",
+      "builtFor": "SafeSpace Hacks"
+    },
+    {
+      "name": "Solar-Filament-Segmentation-Challenge-2026",
+      "url": "https://github.com/victrvondoom/Solar-Filament-Segmentation-Challenge-2026",
+      "pushed": "2026-11-03T10:10:46Z",
+      "builtFor": "Solar Filament Segmentation Challenge 2026"
+    },
+    {
+      "name": "FlagOS-Open-Computing-Global-Challenge-Season-2-",
+      "url": "https://github.com/victrvondoom/FlagOS-Open-Computing-Global-Challenge-Season-2-",
+      "pushed": "2026-11-03T10:09:39Z",
+      "builtFor": "FlagOS Open Computing Global Challenge Season 2"
+    },
+    {
+      "name": "PowerUp-Drenthe-Hackathon",
+      "url": "https://github.com/victrvondoom/PowerUp-Drenthe-Hackathon",
+      "pushed": "2026-11-03T10:05:40Z",
+      "builtFor": "PowerUp Drenthe Hackathon"
+    },
+    {
+      "name": "Threat-Intelligence-Threat-Modelling-Hackathon",
+      "url": "https://github.com/victrvondoom/Threat-Intelligence-Threat-Modelling-Hackathon",
+      "pushed": "2026-11-03T09:10:30Z",
+      "builtFor": "Threat Intelligence Threat Modelling Hackathon"
+    },
+    {
+      "name": "Agent-Attribution-Hackathon",
+      "url": "https://github.com/victrvondoom/Agent-Attribution-Hackathon",
+      "pushed": "2026-11-03T09:10:03Z",
+      "builtFor": "Agent Attribution Hackathon"
+    },
+    {
+      "name": "AI-x-Epistemics-Research-Sprint",
+      "url": "https://github.com/victrvondoom/AI-x-Epistemics-Research-Sprint",
+      "pushed": "2026-11-03T08:58:33Z",
+      "builtFor": "AI x Epistemics Research Sprint"
+    },
+    {
+      "name": "Swarm-Alignment-Hackathon",
+      "url": "https://github.com/victrvondoom/Swarm-Alignment-Hackathon",
+      "pushed": "2026-11-03T08:58:13Z",
+      "builtFor": "Swarm Alignment Hackathon"
+    },
+    {
+      "name": "HACKGLOBAL",
+      "url": "https://github.com/victrvondoom/HACKGLOBAL",
+      "pushed": "2026-11-03T08:30:12Z",
+      "builtFor": "HACKGLOBAL"
+    },
+    {
+      "name": "EthnoHack",
+      "url": "https://github.com/victrvondoom/EthnoHack",
+      "pushed": "2026-11-03T04:27:00Z",
+      "builtFor": "EthnoHack"
+    },
+    {
+      "name": "Food-AgTech-Innovation-Challenge",
+      "url": "https://github.com/victrvondoom/Food-AgTech-Innovation-Challenge",
+      "pushed": "2026-11-02T06:57:56Z",
+      "builtFor": "Food AgTech Innovation Challenge"
+    },
+    {
+      "name": "Future-Health-Digital-Innovation-Challenge",
+      "url": "https://github.com/victrvondoom/Future-Health-Digital-Innovation-Challenge",
+      "pushed": "2026-11-02T06:57:31Z",
+      "builtFor": "Future Health Digital Innovation Challenge"
+    },
+    {
+      "name": "Redeem",
+      "url": "https://github.com/victrvondoom/Redeem",
+      "pushed": "2026-10-31T18:54:34Z",
+      "builtFor": "Redeem"
+    },
+    {
+      "name": "2026-Epic-AI-MegaJam",
+      "url": "https://github.com/victrvondoom/2026-Epic-AI-MegaJam",
+      "pushed": "2026-10-28T19:10:02Z",
+      "builtFor": "2026 Epic AI MegaJam"
+    },
+    {
+      "name": "NEAR-HACKATHON",
+      "url": "https://github.com/victrvondoom/NEAR-HACKATHON",
+      "pushed": "2026-10-28T19:08:42Z",
+      "builtFor": "NEAR HACKATHON"
+    }
+  ],
+  "otherRepos": [
+    {
+      "name": "payment-canary-lab",
+      "url": "https://github.com/victrvondoom/payment-canary-lab",
+      "pushed": "2026-12-12T11:09:59Z"
+    },
+    {
+      "name": "LTA",
+      "url": "https://github.com/victrvondoom/LTA",
+      "pushed": "2026-12-12T01:59:12Z"
+    },
+    {
+      "name": "Night-Shift",
+      "url": "https://github.com/victrvondoom/Night-Shift",
+      "pushed": "2026-12-12T00:32:32Z"
+    },
+    {
+      "name": "CLINI-CASE",
+      "url": "https://github.com/victrvondoom/CLINI-CASE",
+      "pushed": "2026-12-11T03:11:41Z"
+    },
+    {
+      "name": "to-do-list",
+      "url": "https://github.com/victrvondoom/to-do-list",
+      "pushed": "2026-12-10T05:26:22Z"
+    },
+    {
+      "name": "Prompt-Expert",
+      "url": "https://github.com/victrvondoom/Prompt-Expert",
+      "pushed": "2026-12-09T16:35:36Z"
+    },
+    {
+      "name": "Resolve-wipsr-Solve",
+      "url": "https://github.com/victrvondoom/Resolve-wipsr-Solve",
+      "pushed": "2026-11-30T17:30:39Z"
+    },
+    {
+      "name": "BUILD-2036",
+      "url": "https://github.com/victrvondoom/BUILD-2036",
+      "pushed": "2026-11-30T16:35:43Z"
+    },
+    {
+      "name": "AwaazGriha",
+      "url": "https://github.com/victrvondoom/AwaazGriha",
+      "pushed": "2026-11-30T09:38:44Z"
+    },
+    {
+      "name": "Flag-bisect",
+      "url": "https://github.com/victrvondoom/Flag-bisect",
+      "pushed": "2026-11-29T18:13:37Z"
+    },
+    {
+      "name": "automate-open-source",
+      "url": "https://github.com/victrvondoom/automate-open-source",
+      "pushed": "2026-11-28T19:16:12Z"
+    },
+    {
+      "name": "BAND-DARK-FACTORY",
+      "url": "https://github.com/victrvondoom/BAND-DARK-FACTORY",
+      "pushed": "2026-11-28T11:06:27Z"
+    },
+    {
+      "name": "gta6-mod-extensions",
+      "url": "https://github.com/victrvondoom/gta6-mod-extensions",
+      "pushed": "2026-11-26T19:07:14Z"
+    },
+    {
+      "name": "roblox-dev",
+      "url": "https://github.com/victrvondoom/roblox-dev",
+      "pushed": "2026-11-26T18:59:49Z"
+    },
+    {
+      "name": "track-1-flagsmith",
+      "url": "https://github.com/victrvondoom/track-1-flagsmith",
+      "pushed": "2026-11-26T12:03:50Z"
+    },
+    {
+      "name": "NADI-GRID",
+      "url": "https://github.com/victrvondoom/NADI-GRID",
+      "pushed": "2026-11-23T17:56:22Z"
+    },
+    {
+      "name": "VoltSwarm",
+      "url": "https://github.com/victrvondoom/VoltSwarm",
+      "pushed": "2026-11-23T03:56:35Z"
+    },
+    {
+      "name": "HELLO---a-nexconn-based-chat-SDK",
+      "url": "https://github.com/victrvondoom/HELLO---a-nexconn-based-chat-SDK",
+      "pushed": "2026-11-22T18:05:00Z"
+    },
+    {
+      "name": "CubeSat-security-model",
+      "url": "https://github.com/victrvondoom/CubeSat-security-model",
+      "pushed": "2026-11-19T06:13:38Z"
+    },
+    {
+      "name": "Payment-Reconciliation-leetcode-week-1",
+      "url": "https://github.com/victrvondoom/Payment-Reconciliation-leetcode-week-1",
+      "pushed": "2026-11-17T19:54:30Z"
+    },
+    {
+      "name": "SYSTEM-DESIGN",
+      "url": "https://github.com/victrvondoom/SYSTEM-DESIGN",
+      "pushed": "2026-11-17T15:18:40Z"
+    },
+    {
+      "name": "DATA-STRUCTURES-ALGORITHM",
+      "url": "https://github.com/victrvondoom/DATA-STRUCTURES-ALGORITHM",
+      "pushed": "2026-11-17T15:18:23Z"
+    },
+    {
+      "name": "Festiv-Bazaar",
+      "url": "https://github.com/victrvondoom/Festiv-Bazaar",
+      "pushed": "2026-11-17T06:08:34Z"
+    },
+    {
+      "name": "Proxy-Lexsi-AI-Safety",
+      "url": "https://github.com/victrvondoom/Proxy-Lexsi-AI-Safety",
+      "pushed": "2026-11-14T19:15:05Z"
+    },
+    {
+      "name": "open-serv",
+      "url": "https://github.com/victrvondoom/open-serv",
+      "pushed": "2026-11-13T13:29:54Z"
+    },
+    {
+      "name": "-BuildHybridAI-2026",
+      "url": "https://github.com/victrvondoom/-BuildHybridAI-2026",
+      "pushed": "2026-11-12T17:54:15Z"
+    },
+    {
+      "name": "Groundwork",
+      "url": "https://github.com/victrvondoom/Groundwork",
+      "pushed": "2026-11-10T20:06:02Z"
+    },
+    {
+      "name": "OPEN-KIRO",
+      "url": "https://github.com/victrvondoom/OPEN-KIRO",
+      "pushed": "2026-11-10T10:35:52Z"
+    },
+    {
+      "name": "RESOLVE-WISPR-AND-SOLVE",
+      "url": "https://github.com/victrvondoom/RESOLVE-WISPR-AND-SOLVE",
+      "pushed": "2026-11-10T10:31:46Z"
+    },
+    {
+      "name": "TOGGLE-WARS---Test-Something-Real",
+      "url": "https://github.com/victrvondoom/TOGGLE-WARS---Test-Something-Real",
+      "pushed": "2026-11-10T10:29:34Z"
+    },
+    {
+      "name": "TOGGLE-WARS---AI-Agents-and-Feature-Flags-",
+      "url": "https://github.com/victrvondoom/TOGGLE-WARS---AI-Agents-and-Feature-Flags-",
+      "pushed": "2026-11-10T10:29:01Z"
+    },
+    {
+      "name": "INHEIR---Real-Estate-and-Land",
+      "url": "https://github.com/victrvondoom/INHEIR---Real-Estate-and-Land",
+      "pushed": "2026-11-10T10:27:12Z"
+    },
+    {
+      "name": "REBASE",
+      "url": "https://github.com/victrvondoom/REBASE",
+      "pushed": "2026-11-09T13:03:15Z"
+    },
+    {
+      "name": "Blaise-Raman-technology",
+      "url": "https://github.com/victrvondoom/Blaise-Raman-technology",
+      "pushed": "2026-11-08T17:37:35Z"
+    },
+    {
+      "name": "SCOPELOCK",
+      "url": "https://github.com/victrvondoom/SCOPELOCK",
+      "pushed": "2026-11-08T16:51:08Z"
+    },
+    {
+      "name": "datanova",
+      "url": "https://github.com/victrvondoom/datanova",
+      "pushed": "2026-11-08T16:24:50Z"
+    },
+    {
+      "name": "DATASETS",
+      "url": "https://github.com/victrvondoom/DATASETS",
+      "pushed": "2026-11-08T16:21:02Z"
+    },
+    {
+      "name": "toggle-wars",
+      "url": "https://github.com/victrvondoom/toggle-wars",
+      "pushed": "2026-11-07T15:40:47Z"
+    },
+    {
+      "name": "RIPPLE",
+      "url": "https://github.com/victrvondoom/RIPPLE",
+      "pushed": "2026-11-07T15:18:34Z"
+    },
+    {
+      "name": "phytograph",
+      "url": "https://github.com/victrvondoom/phytograph",
+      "pushed": "2026-11-07T12:50:06Z"
+    },
+    {
+      "name": "kubryx",
+      "url": "https://github.com/victrvondoom/kubryx",
+      "pushed": "2026-11-04T17:11:23Z"
+    },
+    {
+      "name": "Meta-VR-Star",
+      "url": "https://github.com/victrvondoom/Meta-VR-Star",
+      "pushed": "2026-11-03T10:14:53Z"
+    },
+    {
+      "name": "ARC-Prize-2026-Paper-Track",
+      "url": "https://github.com/victrvondoom/ARC-Prize-2026-Paper-Track",
+      "pushed": "2026-11-03T10:02:48Z"
+    },
+    {
+      "name": "Kiroween",
+      "url": "https://github.com/victrvondoom/Kiroween",
+      "pushed": "2026-11-03T09:40:38Z"
+    },
+    {
+      "name": "HPCL",
+      "url": "https://github.com/victrvondoom/HPCL",
+      "pushed": "2026-11-03T08:22:17Z"
+    },
+    {
+      "name": "Tw1tchCh4tX",
+      "url": "https://github.com/victrvondoom/Tw1tchCh4tX",
+      "pushed": "2026-11-03T03:26:26Z"
+    },
+    {
+      "name": "Mozilla-Otari",
+      "url": "https://github.com/victrvondoom/Mozilla-Otari",
+      "pushed": "2026-11-02T08:57:16Z"
+    },
+    {
+      "name": "Stranger-Builds",
+      "url": "https://github.com/victrvondoom/Stranger-Builds",
+      "pushed": "2026-11-02T06:55:56Z"
+    },
+    {
+      "name": "Vultr-Agent-Rush-lablab.ai-",
+      "url": "https://github.com/victrvondoom/Vultr-Agent-Rush-lablab.ai-",
+      "pushed": "2026-11-02T06:55:32Z"
+    },
+    {
+      "name": "Lexsi-AI-Safety",
+      "url": "https://github.com/victrvondoom/Lexsi-AI-Safety",
+      "pushed": "2026-11-02T06:54:59Z"
+    },
+    {
+      "name": "Adaptive-Crisis-Outbuild-systems",
+      "url": "https://github.com/victrvondoom/Adaptive-Crisis-Outbuild-systems",
+      "pushed": "2026-11-02T06:43:50Z"
+    },
+    {
+      "name": "PERSONAL-AI-SUPERCOMPUTER",
+      "url": "https://github.com/victrvondoom/PERSONAL-AI-SUPERCOMPUTER",
+      "pushed": "2026-11-01T13:22:57Z"
+    },
+    {
+      "name": "AGENT-MEMORY",
+      "url": "https://github.com/victrvondoom/AGENT-MEMORY",
+      "pushed": "2026-11-01T09:18:52Z"
+    },
+    {
+      "name": "Resolve",
+      "url": "https://github.com/victrvondoom/Resolve",
+      "pushed": "2026-10-31T17:56:26Z"
+    },
+    {
+      "name": "TAMIL-COMMUNITY-",
+      "url": "https://github.com/victrvondoom/TAMIL-COMMUNITY-",
+      "pushed": "2026-10-31T16:07:13Z"
+    },
+    {
+      "name": "qloo",
+      "url": "https://github.com/victrvondoom/qloo",
+      "pushed": "2026-10-31T03:02:39Z"
+    },
+    {
+      "name": "flip-the-switch",
+      "url": "https://github.com/victrvondoom/flip-the-switch",
+      "pushed": "2026-10-28T19:10:19Z"
+    },
+    {
+      "name": "payoff",
+      "url": "https://github.com/victrvondoom/payoff",
+      "pushed": "2026-10-28T19:07:46Z"
+    },
+    {
+      "name": "IEEE-AgeTech-Global-Datasets",
+      "url": "https://github.com/victrvondoom/IEEE-AgeTech-Global-Datasets",
+      "pushed": "2026-10-28T19:06:47Z"
+    },
+    {
+      "name": "AR-SPECS",
+      "url": "https://github.com/victrvondoom/AR-SPECS",
+      "pushed": "2026-10-28T19:05:55Z"
+    },
+    {
+      "name": "Vultr-Agent-Rush",
+      "url": "https://github.com/victrvondoom/Vultr-Agent-Rush",
+      "pushed": "2026-10-28T19:05:07Z"
+    },
+    {
+      "name": "Sim4Life",
+      "url": "https://github.com/victrvondoom/Sim4Life",
+      "pushed": "2026-10-28T19:00:50Z"
+    },
+    {
+      "name": "Resolve---Wispr-and-Solve",
+      "url": "https://github.com/victrvondoom/Resolve---Wispr-and-Solve",
+      "pushed": "2026-10-28T11:48:06Z"
+    },
+    {
+      "name": "Open-Agent",
+      "url": "https://github.com/victrvondoom/Open-Agent",
+      "pushed": "2026-10-27T18:45:44Z"
+    },
+    {
+      "name": "RECLAIM",
+      "url": "https://github.com/victrvondoom/RECLAIM",
+      "pushed": "2026-10-26T19:55:33Z"
+    },
+    {
+      "name": "CLIMATE-CHAIN",
+      "url": "https://github.com/victrvondoom/CLIMATE-CHAIN",
+      "pushed": "2026-10-25T16:39:45Z"
+    },
+    {
+      "name": "CARDIOTWIN",
+      "url": "https://github.com/victrvondoom/CARDIOTWIN",
+      "pushed": "2026-10-24T14:07:41Z"
+    }
+  ],
+  "openSourceForks": []
+}

@@ -1,0 +1,36 @@
+name: Refresh repo ↔ hackathon map
+
+on:
+  schedule:
+    - cron: '17 0 * * *'   # daily, 05:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-repos
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scan public repos and READMEs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/scan-repos.mjs
+      - name: Verify
+        run: node tests/verify.mjs
+      - name: Commit if anything changed
+        run: |
+          git add dist/repo-snapshot.js dist/agent.json dist/llms.txt
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "dayboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh repo ↔ hackathon map"
+          git push

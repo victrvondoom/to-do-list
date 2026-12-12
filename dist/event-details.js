@@ -152,5 +152,23 @@ export const eventDetails = {
   ],[['Grand prize','US$4,000'],['Runner-up','US$2,500'],['Third','US$1,500'],['Best shared memory','US$1,000'],['People’s choice','US$1,000']],
   [['Build opens','7 Nov 2026'],['Submission cutoff','17 Jan 2027, 11:59 p.m. PST'],['Judging','18–24 Jan 2027'],['Final demo day','To be announced']],[],
   'Built around YugabyteDB + Meko long-term context memory: solve the "retrieval quality paradox" with multi-session episodic/semantic memory across Coding Agents or Fraud Detection, targeting both Grand Prize ($4k) and Best Shared Memory ($1k).',
-  ['Integrate Meko shared memory persistence end-to-end','Show before/after retrieval accuracy over long multi-session chats','Benchmark memory recall across agents before Jan 17'])
+  ['Integrate Meko shared memory persistence end-to-end','Show before/after retrieval accuracy over long multi-session chats','Benchmark memory recall across agents before Jan 17']),
+  iqoo:brief('₹30 lakh prize pool',['Mobility','Community apps','Smart living','Productivity','Developer tools','Open innovation'],[
+    ['Total pool','₹30 lakh'],['Team size','1–3 builders'],['Mode','Offline finale']
+  ],[['Registration closes','15 Dec 2026'],['Idea submission','8–15 Dec 2026'],['Prototype build','16–20 Dec 2026'],['Finale','26–27 Dec 2026 (offline)']],[
+    source('Official site & registration','https://iqoobuilderscup.reskilll.com/'),
+    source('CIT internal interest form','https://forms.gle/yEkvZDgZZNPRvjGv5'),
+    source('CIT competition dashboard','https://docs.google.com/spreadsheets/d/19s4dN-0-rjACV0q8JIdloiMI2ErUpGo85hsNhKLkUqo/edit?usp=sharing')
+  ],
+  'Build a phone-first product that only makes sense on the iQOO 16: pick Productivity or Developer Tools, lean on on-device AI and performance, and show a working prototype in the Dec 16–20 window rather than a slide deck.',
+  ['Register on Reskilll before Dec 15 and fill the CIT internal form','Submit a one-page idea with the iQOO 16 hook by Dec 15','Have an installable APK or PWA demo ready for the Dec 26–27 finale']),
+  'ey-techathon':brief('₹5,00,000 cash pool',['Voice AI & multilingual AI','Agentic AI','Public services','MSME automation'],[
+    ['First prize','₹3,00,000'],['Second prize','₹2,00,000'],['National finalists','Possible EY pre-placement interviews']
+  ],[['Hackathon opens','9 Dec 2026'],['Registration deadline','15 Jan 2027'],['Project submission','17 Jan 2027, 11:59 p.m. IST'],['Later rounds','Shortlisted teams present to EY']],[
+    source('Official event page','https://www.ey.com/en_in/techathon-7'),
+    source('Unstop registration','https://unstop.com/competitions/ey-techathon-70-ey-1839992'),
+    source('CIT internal interest form','https://forms.gle/jDSeKWaFVwpQ3cWh9')
+  ],
+  'Reuse your voice-agent work (AwaazGriha, Night-Shift, Redeem on Bolna) for a multilingual Indian-language voice agent that completes a real public-service or MSME task end to end, with human approval before any action.',
+  ['Register on Unstop before Jan 15 and fill the CIT internal form','Pick one official problem statement and record a Tamil/Hindi voice demo','Submit by Jan 17, 11:59 p.m. IST with repo, deck and video'])
 };

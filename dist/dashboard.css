@@ -815,3 +815,31 @@ dialog p{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
+
+/* Live clock + command center */
+.live-clock{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:8px;row-gap:1px;color:#dfe5f7;font-size:.72rem;line-height:1.2;flex-shrink:0;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.07)}
+.live-clock .clock-time{font-family:var(--mono);font-size:1.02rem;color:#fff;letter-spacing:.02em}
+.live-clock .clock-where{grid-column:1 / 3;opacity:.82;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-clock .clock-locate{grid-row:1;grid-column:3;background:transparent;border:0;cursor:pointer;font-size:.9rem;padding:0 2px}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cc-buttons{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.cc-buttons a{font-size:.84rem}
+.cc-inline{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cc-inline input{flex:1 1 180px;min-width:0}
+.cc-queue{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;counter-reset:q}
+.cc-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid #c9c2b2}
+.cc-item.p4,.cc-item.p3{border-left-color:#c62f43}
+.cc-item.p2{border-left-color:#d39b2a}
+.cc-item strong{display:block}
+.cc-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;flex-shrink:0}
+.cc-count{font-family:var(--mono);font-size:.8rem;color:var(--cobalt-dark);white-space:nowrap}
+.cc-summary{font-weight:600;margin:6px 0 10px}
+.cc-repos{display:grid;gap:4px}
+.cc-group{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
+.cc-group summary{cursor:pointer;font-weight:700}
+.cc-group input{width:100%;min-width:150px}
+.cc-compose{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin:10px 0 4px}
+.cc-check{font-size:.86rem;display:inline-flex;align-items:center;gap:4px}
+.cc-net{display:inline-flex;gap:6px;align-items:center;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-soft)}
+.cc-net.done{background:#e7f5ed;border-color:#bfe3cc}
+@media(max-width:1050px){.live-clock{display:none}}

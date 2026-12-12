@@ -8,6 +8,7 @@ import {aossieResearch,cohortTiers} from './selection-research.js';
 import {sobData} from './sob-data.js';
 import {renderSob,sobRoute} from './sob-tracker.js';
 import {readState,writeState} from './storage.js';
+import {mountClock,startAgent,showAgent,showRepos,showAccounts,showSocial,showResearch,tickCountdowns,preciseCountdown} from './command-center.js';
 
 const sections = [
   ['radar','Catch-up radar','Urgent & today','⚡'],
@@ -18,7 +19,12 @@ const sections = [
   ['twitter-linkedin','Twitter / LinkedIn programs','Social feed shortlist','✦'],
   ['niche-pro','Niche & pro programs','Grants, fellowships & playbooks','★'],
   ['atlas','Opportunity atlas',atlasTracks.length + ' opportunity tracks','✧'],
-  ['map','Node map','Interactive dependency graph','❖']
+  ['map','Node map','Interactive dependency graph','❖'],
+  ['agent','Proactive agent','Today’s action queue','◎'],
+  ['repos','Repos ↔ hackathons','What is started, what is not','⌥'],
+  ['accounts','Accounts & Google','Inboxes, registrations, platforms','✉'],
+  ['social','Social posting','X, LinkedIn, Instagram, TikTok','✎'],
+  ['research','Research papers','Drafts, venues, deadlines','✍']
 ];
 const $ = id => document.getElementById(id);
 const storageKey = 'dayboard-opportunities-local-v1';
@@ -2155,7 +2161,9 @@ function showMap() {
   panel.append(shell);
   mountMap(panel,{onOpenSection: href => { location.hash = href.replace(/^\.\//,''); }});
 }
-const views = {'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin,'niche-pro':showNichePro,'atlas':showAtlas,'map':showMap};
+const commandCtx = {events:() => getEvents(),collaborations:researchCollaborations};
+const commandView = show => () => show($('content'),commandCtx);
+const views = {'agent':commandView(showAgent),'repos':commandView(showRepos),'accounts':commandView(showAccounts),'social':commandView(showSocial),'research':commandView(showResearch),'radar':showRadar,'hackathons':showHackathons,'open-source':showOpen,'bug-bounty':showBug,'study':showStudy,'twitter-linkedin':showTwitterLinkedin,'niche-pro':showNichePro,'atlas':showAtlas,'map':showMap};
 function render(section,openId,organizationId) {
   active = Object.hasOwn(views,section) ? section : 'radar';
   $('content').replaceChildren();
@@ -2185,8 +2193,10 @@ function updateOverview() {
   $('next').href = nextRadar ? nextRadar.jump : (firstHack ? '#hackathons/' + firstHack.id : '#radar');
   $('next-name').textContent = nextEntry?.title ?? 'No upcoming deadline';
   const nextDeadline = nextRadar ? nextRadar.deadline : (firstHack ? nextAction(firstHack) : '');
-  const countdown = nextDeadline ? formatCountdown(nextDeadline,now) : '';
+  const countdown = nextDeadline ? preciseCountdown(nextDeadline,now) : '';
   $('next-date').textContent = nextEntry ? displayDate(nextDeadline) + (countdown ? ' · ' + countdown : '') : '';
+  $('next-date').dataset.deadline = nextEntry && nextDeadline ? nextDeadline : '';
+  $('next-date').dataset.label = nextEntry ? displayDate(nextDeadline) : '';
   const upcomingCount = currentEvents.filter(row => row.status === 'upcoming').length;
   const totalOrgs = featuredOrganizations.length + programOrganizations.length + local.organizations.length;
   const totalBugs = 1 + local.bugBounties.length;
@@ -2211,7 +2221,12 @@ function updateOverview() {
     'twitter-linkedin':totalSocial + ' items' + (verifySocial ? ' · ' + verifySocial + ' verify' : ''),
     'niche-pro':totalNiche + ' programs' + (activeNiche ? ' · ' + activeNiche + ' active' : ''),
     'atlas':totalAtlas + ' across ' + atlasTracks.length + ' tracks' + (activeAtlas ? ' · ' + activeAtlas + ' active' : ''),
-    'map':'Interactive graph'
+    'map':'Interactive graph',
+    'agent':'Live queue · reminders',
+    'repos':'GitHub ↔ deadlines',
+    'accounts':'Multiple Gmail accounts',
+    'social':'@VICTRV0ND00M and more',
+    'research':'Papers & collaborations'
   };
   for (const tile of $('topics').querySelectorAll('.topic')) {
     const caption = tile.querySelector('small');
@@ -2250,8 +2265,16 @@ window.addEventListener('storage',event => {
   render(active);
 });
 setInterval(() => {
-  if (!document.hidden) updateOverview();
+  if (document.hidden) return;
+  updateOverview();
 },10000);
+setInterval(() => {
+  if (document.hidden) return;
+  const nextDate = $('next-date');
+  const deadline = nextDate?.dataset?.deadline;
+  if (deadline) nextDate.textContent = nextDate.dataset.label + ' · ' + preciseCountdown(deadline);
+  tickCountdowns($('content'));
+},1000);
 $('export-json').addEventListener('click',() => download('dayboard-opportunities.json','application/json',JSON.stringify({hackathons:getEvents().map(event=>({...event,details:getEventDetails(event)})),programs,programBriefs,twitterLinkedinPrograms,nicheProPrograms:[...nicheProPrograms,...local.nichePro],atlasTracks,atlasOpportunities:[...atlasOpportunities,...local.atlasCustom],researchCollaborations,bugBountyStrategies,studyStrategies,organizations:featuredOrganizations,programOrganizations,selectionResearch:aossieResearch,summerOfBitcoin:sobData,bugBounty:[juspay,...local.bugBounties],browserWorkspace:local},null,2)));
 
 const github = $('github');
@@ -2271,3 +2294,5 @@ githubForm.addEventListener('submit',event => {
 route();
 
 mountGlobe($('region-globe'));
+mountClock($('live-clock'));
+startAgent(commandCtx);

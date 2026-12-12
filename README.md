@@ -27,6 +27,13 @@ All workspace views run inside one unified interface (`dist/index.html`) backed 
 - **Twitter / LinkedIn & Niche/Pro Pipelines (`#twitter-linkedin`, `#niche-pro`)** — Curated social shortlist (18 items) and niche fellowships/grants (16 programs) with verification dates, primary-source links, and tailored execution strategies.
 - **DSA, Academics & Research Collaborations (`#study`)** — Pattern/contest study strategies, task tracking, and editable French research paper collaboration cards (`Mathilde` & `Sophia`) synced to Catch-up Radar and the Node Map.
 - **Bug Bounty (`#bug-bounty`)** — Disclosure policy tracking (`Juspay VDP`) plus non-destructive scope & audit stacking strategies.
+- **Proactive agent (`#agent`)** — One action queue built from repos, deadlines, registrations, posts and papers, with countdowns to the second, optional browser reminders (24 h / 3 h / 1 h), and one-click hand-off of the brief to ChatGPT/Codex, Claude, Grok or Perplexity in your signed-in browser (no API keys).
+- **Repos ↔ hackathons (`#repos`)** — Matches every public repo under `github.com/victrvondoom` to a hackathon from its name, description and the README's “Built for …” line. Shows what is started, not started or missed, and offers a prefilled “Create repo” link plus a README starter. Rescans live in the browser and daily via `.github/workflows/refresh-repos.yml`.
+- **Accounts & Google (`#accounts`)** — Add several Gmail/college addresses and get one-click inbox searches per account (registrations, bug bounty, research, subscriptions). You can optionally add an OAuth client ID so Dayboard checks Gmail read-only and marks registrations itself. There's also a registry of hackathon, bug bounty, research, code, social and AI-subscription accounts and which email each uses.
+- **Social posting (`#social`)** — Write once, open X / LinkedIn / Threads / Bluesky / Reddit composers prefilled, copy for Instagram / TikTok / YouTube, and track what was really posted.
+- **Research papers (`#research`)** — Papers, venues, co-authors and deadlines with live countdowns.
+- **Live clock** — Time to the second, time zone and (optionally) device location in the top bar.
+- **Agent link** — `/agent.json` and `/llms.txt` publish the public state (profiles, hackathons, repo mapping) for any AI agent; `AGENTS.md` tells coding agents how to act in this repo. Private data never leaves the browser.
 - **Interactive Node Map & Dijkstra Pathfinder (`#map` / `dist/map.html`)** — Radial dependency graph with plain-text capture, curated stepping-stone progression links, `Weighted effort` and `Fewest hops` **Dijkstra shortest-path** solver, canvas route highlighting, and next-target cost recommendations.
 
 ---

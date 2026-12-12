@@ -308,9 +308,37 @@ const viaDone = gpath.dijkstraShortestPath(doneGraph, doneRels, 'inbox', 't-goal
 assert.deepEqual(viaDone.path, ['inbox', 't-a', 't-goal']);
 assert.ok(gpath.recommendNextTargets(freshGraph, freshRelations, 'social-4', 3).length >= 1);
 
+// 4b. Repo ↔ hackathon mapping, README claims and precise countdowns
+const rmap = await mod('repo-map.js');
+assert.deepEqual(rmap.extractClaims('# X\n> Built for **EY Techathon 7.0** (Unstop).\nSubmitted to the Flip the Switch Hackathon (Nov 4–7)'), ['EY Techathon 7.0', 'Flip the Switch Hackathon']);
+const fakeCatalog = [
+  {id:'ey-techathon', title:'EY Techathon 7.0 · AI for a Billion Voices', platform:'Unstop', submit:'2099-01-17'},
+  {id:'iqoo', title:'iQOO Builders Cup · India Edition', platform:'Reskilll', submit:'2099-01-01'},
+  {id:'shakti', title:'Hack ShaktiDB', platform:'IITM', submit:'2000-01-01'}
+];
+const mapped = rmap.mapReposToHackathons([
+  {name:'voice-agent', description:'', claims:['EY Techathon 7.0'], pushed:'2026-12-12T00:00:00Z'},
+  {name:'HACK-SHAKTIDB', description:'', claims:[], pushed:'2026-12-10T00:00:00Z'},
+  {name:'Kiroween', description:'', claims:[], pushed:'2026-11-03T00:00:00Z'},
+  {name:'linux', fork:true}
+], fakeCatalog, Date.parse('2026-12-12T00:00:00Z'));
+assert.equal(mapped.rows.find(r => r.id === 'ey-techathon').state, 'started');
+assert.equal(mapped.rows.find(r => r.id === 'iqoo').state, 'not-started');
+assert.equal(mapped.rows.find(r => r.id === 'shakti').repos[0].name, 'HACK-SHAKTIDB');
+assert.equal(mapped.forks.length, 1);
+assert.ok(rmap.newRepoUrl(fakeCatalog[1]).startsWith('https://github.com/new?name=iQOO-Builders-Cup'));
+const snap = await mod('repo-snapshot.js');
+assert.ok(snap.repoSnapshot.repos.length > 0 && snap.repoSnapshot.repos.every(r => r.name && 'claims' in r));
+const agentJson = JSON.parse(await fs.readFile(path.join(dist, 'agent.json'), 'utf8'));
+assert.ok(agentJson.hackathons.some(h => h.id === 'ey-techathon') && agentJson.hackathons.some(h => h.id === 'iqoo'));
+assert.ok(!JSON.stringify(agentJson).includes('@gmail.com'), 'agent.json must not contain email addresses');
+const cc = await mod('command-center.js');
+assert.equal(cc.preciseCountdown('2026-12-13T00:00:05Z', Date.parse('2026-12-12T00:00:00Z')), '1d 00:00:05 left');
+assert.equal(cc.preciseCountdown('2026-12-12T00:00:00Z', Date.parse('2026-12-12T00:00:01Z')), 'Deadline passed');
+
 // 5. Seed corrupt/legacy localStorage and execute dashboard.js across all routes & interactions
 localStorage.setItem('dayboard-opportunities-local-v1', JSON.stringify({focusIds:null,organizations:[{program:'Google Summer of Code',values:null}]}));
-makeIds(['navigation','topics','content','next','next-name','next-date','hero-metrics','export-json','github','github-form','github-open','github-cancel','region-globe']);
+makeIds(['navigation','topics','content','next','next-name','next-date','hero-metrics','export-json','github','github-form','github-open','github-cancel','region-globe','live-clock']);
 await mod('dashboard.js');
 assert.equal(idMap.get('hero-metrics').children.length, 4);
 
@@ -329,7 +357,12 @@ const routes = [
   '#niche-pro',
   '#atlas',
   ...atlas.atlasTracks.map(t => '#atlas/' + t.id),
-  '#map'
+  '#map',
+  '#agent',
+  '#repos',
+  '#accounts',
+  '#social',
+  '#research'
 ];
 for (const hash of routes) {
   globalThis.location.hash = hash;
@@ -392,7 +425,7 @@ assert.equal(rootDoc.querySelectorAll('.path-node').length, 3);
 
 // 7. Verify index.html & map.html local asset references and nav sections
 const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-for (const section of ['radar','hackathons','open-source','bug-bounty','study','twitter-linkedin','niche-pro','atlas','map']) {
+for (const section of ['radar','hackathons','open-source','bug-bounty','study','twitter-linkedin','niche-pro','atlas','map','agent','repos','accounts','social','research']) {
   assert.ok(indexHtml.includes(`data-section="${section}"`), `Missing nav link for ${section}`);
 }
 for (const htmlFile of ['index.html', 'map.html']) {

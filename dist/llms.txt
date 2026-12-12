@@ -1,0 +1,65 @@
+# Dayboard (victrvondoom)
+
+> Dayboard: public, machine-readable state of victrvondoom’s hackathons, repositories and profiles. Private data (mail, registrations, account emails) is never published here; it stays in the owner’s browser.
+
+Machine-readable version: /agent.json (regenerated daily by GitHub Actions). Generated 2026-12-12T13:00:30.309Z.
+
+## Profiles
+- GitHub: https://github.com/victrvondoom
+- X (Twitter): https://x.com/VICTRV0ND00M
+- Live dashboard: https://to-do-list-jet-omega.vercel.app
+
+## Hackathons not started yet (open deadlines)
+- CyberPeace Foundation ISR Innovation Hackathon (Unstop) — not-started, deadline 2026-12-13T18:00:00+05:30
+- HackZ’26 · Anna University (Unstop) — not-started, deadline 2026-12-15
+- iQOO Builders Cup · India Edition (Reskilll) — not-started, deadline 2026-12-20
+- TN Police Hackathon 2026 (Tamil Nadu Police) — not-started, deadline 2026-12-27
+- ZeAI Made in India Hackathon 2027 (ZeAI Soft) — not-started, deadline 2027-01-15
+- EY Techathon 7.0 · AI for a Billion Voices (Unstop) — not-started, deadline 2027-01-17T23:59:00+05:30
+- PCBWay 9th Project Design Contest (PCBWay) — not-started, deadline 2027-01-24
+- HackOut! 2027 (Devpost) — not-started, deadline 2027-01-31T23:59:00-05:00
+- AICD Global Hackathon 2027 (AI Community Days) — not-started, deadline 2027-02-07T23:59:00+01:00
+- SLAY HACKS (Devpost) — not-started
+
+## Hackathons with a repository
+- Relate by Neo4j Hackathon (Devpost) — started, deadline 2026-12-11T18:00:00-08:00, repos: Neo4js, Relate-by-Neo4j-Hackathon
+- Hack ShaktiDB (IITM Pravartak) — started, deadline 2026-12-14, repos: HACK-SHAKTIDB
+- QNX Global Hackathon (Devpost) — started, deadline 2026-12-15T14:00:00-05:00, repos: QNX-Global-Hack
+- Silicon Valley Buildathon (Devpost) — started, deadline 2026-12-15T23:45:00-05:00, repos: silicon-valley-buildathon-, Silicon-Valley-Buildathon
+- Adaptive Intelligence Challenge (HackCulture) — started, deadline 2026-12-17, repos: adaptation-challenge
+- AI Agents for Founders Challenge · HETIC 2026 (Devpost) — started, deadline 2026-12-18T17:00:00+01:00, repos: HETIC---AI-AGENTS-FOR-FOUNDERS, HETIC-2026
+- Aadhaar VC ID’athon 2.0 (UIDAI) — started, deadline 2026-12-20, repos: id-aathar
+- Arbiter Hacks V1 (Devpost) — started, deadline 2026-12-20T21:00:00-08:00, repos: Arbiter-Hacks
+- Codegeist 2026 (Devpost) — started, deadline 2026-12-22T12:00:00-08:00, repos: CONTEXT-COURT---ATLASSIAN
+- Open Agentic Web Challenge (Devpost) — started, deadline 2027-01-11T08:00:00-08:00, repos: Open-Agentic-Web-Challenge
+- ContextCon: Remember Everything (HackerEarth) — started, deadline 2027-01-17T23:59:00-08:00, repos: ContextCon-2027
+- Twilio Voice AI Hackathon (Devpost) — started, deadline 2027-01-25T17:00:00-08:00, repos: twilio
+
+## Hackathon repos not in the tracker yet
+- seed-global-hackathon: seed global hackathon
+- FLY.IO-HACKSGIVING: FLY.IO HACKSGIVING
+- RL-GYM-HACK-PROTOTYPE: RL GYM HACK PROTOTYPE
+- Global-AI-Hackathon: Global AI Hackathon
+- Payment-Reconciliation: Payment Reconciliation
+- Reddit-s-Game-of-the-Day-Hackathon: Reddit s Game of the Day Hackathon
+- DAYOPS---Startup-Buildathon-India-2026: DAYOPS Startup Buildathon India 2026
+- Kidney-AI-Discovery-Challenge: Kidney AI Discovery Challenge
+- ODSC-Nebius-Hackathon: ODSC Nebius Hackathon
+- AWS-MSP-AI-Hackathon: AWS MSP AI Hackathon
+- Festive-Hacks: Festive Hacks
+- Alipay-AI-Payment-PAYATHON: Alipay AI Payment PAYATHON
+- SafeSpace-Hacks: SafeSpace Hacks
+- Solar-Filament-Segmentation-Challenge-2026: Solar Filament Segmentation Challenge 2026
+- FlagOS-Open-Computing-Global-Challenge-Season-2-: FlagOS Open Computing Global Challenge Season 2
+- PowerUp-Drenthe-Hackathon: PowerUp Drenthe Hackathon
+- Threat-Intelligence-Threat-Modelling-Hackathon: Threat Intelligence Threat Modelling Hackathon
+- Agent-Attribution-Hackathon: Agent Attribution Hackathon
+- AI-x-Epistemics-Research-Sprint: AI x Epistemics Research Sprint
+- Swarm-Alignment-Hackathon: Swarm Alignment Hackathon
+- HACKGLOBAL: HACKGLOBAL
+- EthnoHack: EthnoHack
+- Food-AgTech-Innovation-Challenge: Food AgTech Innovation Challenge
+- Future-Health-Digital-Innovation-Challenge: Future Health Digital Innovation Challenge
+- Redeem: Redeem
+- 2026-Epic-AI-MegaJam: 2026 Epic AI MegaJam
+- NEAR-HACKATHON: NEAR HACKATHON
